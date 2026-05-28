@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公司金融 复习自测</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8f9fa;--card-bg:#fff;--text:#1a1a2e;--muted:#6b7280;
+  --primary:#4f46e5;--primary-light:#eef2ff;--green:#059669;
+  --green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;
+  --yellow:#d97706;--yellow-bg:#fffbeb;--border:#e5e7eb;
+  --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;
+}
+.container{max-width:800px;margin:0 auto;padding:24px 16px 80px}
+
+header{text-align:center;padding:32px 0 24px}
+header h1{font-size:28px;font-weight:700;letter-spacing:-.02em}
+header p{color:var(--muted);font-size:15px;margin-top:4px}
+
+.tabs{display:flex;gap:6px;background:var(--card-bg);border-radius:var(--radius);padding:5px;box-shadow:var(--shadow);margin-bottom:24px}
+.tab{flex:1;padding:10px 12px;border:none;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--muted);transition:all .15s}
+.tab.active{background:var(--primary);color:#fff}
+.tab:hover:not(.active){background:#f3f4f6;color:var(--text)}
+
+.card{background:var(--card-bg);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:16px}
+
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.stat{flex:1;min-width:80px;background:var(--card-bg);border-radius:var(--radius);padding:14px 16px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--border)}
+.stat .num{font-size:26px;font-weight:700}
+.stat .label{font-size:12px;color:var(--muted);margin-top:2px}
+.stat.green .num{color:var(--green)}
+.stat.red .num{color:var(--red)}
+.stat.blue .num{color:var(--primary)}
+
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text)}
+input,textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;font-family:inherit;transition:border-color .15s;background:#fafafa;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+textarea{min-height:80px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#4338ca}
+.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-danger{background:var(--red-bg);color:var(--red)}
+.btn-danger:hover{background:#fee2e2}
+.btn-small{padding:6px 14px;font-size:13px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn-correct{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green)}
+.btn-correct:hover{background:#d1fae5}
+.btn-wrong{background:var(--red-bg);color:var(--red);border:1.5px solid var(--red)}
+.btn-wrong:hover{background:#fee2e2}
+.btn-nav{background:#fff;color:var(--text);border:1.5px solid var(--border)}
+.btn-nav:hover{background:#f3f4f6}
+
+.batch-hint{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Progress */
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:20px;overflow:hidden}
+.progress-bar .fill{height:100%;background:var(--primary);border-radius:2px;transition:width .3s}
+
+/* Chapter selector */
+.chapter-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;transition:all .15s;background:#fff;user-select:none}
+.chapter-chip:hover{border-color:var(--primary)}
+.chapter-chip.checked{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:500}
+.chapter-chip input{display:none}
+.chapter-chip .count{color:var(--muted);font-size:11px}
+
+/* Question content */
+.quiz-question{font-size:17px;font-weight:500;line-height:1.8;margin-bottom:20px;white-space:pre-wrap;word-break:break-word}
+.quiz-chapter{font-size:12px;color:var(--muted);margin-bottom:16px}
+
+/* Option buttons */
+.options-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.option-btn{
+  display:flex;align-items:flex-start;gap:12px;
+  width:100%;padding:14px 18px;border:2px solid var(--border);
+  border-radius:10px;font-size:16px;cursor:pointer;text-align:left;
+  background:#fff;transition:all .15s;font-family:inherit;line-height:1.5;
+}
+.option-btn:hover{border-color:var(--primary);background:var(--primary-light)}
+.option-btn .opt-letter{font-weight:700;color:var(--primary);min-width:24px}
+.option-btn.selected{border-color:var(--primary);background:var(--primary-light);box-shadow:0 0 0 3px rgba(79,70,229,.25)}
+.option-btn.correct-choice{border-color:var(--green);background:var(--green-bg)}
+.option-btn.wrong-choice{border-color:var(--red);background:var(--red-bg)}
+.option-btn.correct-choice .opt-letter{color:var(--green)}
+.option-btn.wrong-choice .opt-letter{color:var(--red)}
+.option-btn:disabled{cursor:default;pointer-events:none}
+
+/* Answer reveal */
+.answer-reveal{margin-top:16px;padding:16px;border-radius:10px;display:none}
+.answer-reveal.correct{background:var(--green-bg);border:1px solid #a7f3d0}
+.answer-reveal.wrong{background:var(--red-bg);border:1px solid #fecaca}
+.answer-reveal .result-icon{font-size:24px;margin-bottom:8px}
+.answer-reveal .answer-text{margin-top:8px;font-size:15px;color:var(--text);white-space:pre-wrap}
+
+/* Self-check buttons (for non-MC questions) */
+.self-check-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.self-check-actions .btn{flex:1;min-width:100px}
+
+/* Navigation */
+.quiz-nav{display:flex;gap:8px;margin-top:20px;align-items:center}
+.quiz-nav .btn{flex:1}
+.nav-info{text-align:center;font-size:14px;color:var(--muted);padding:0 8px}
+
+
+  width:32px;height:32px;border-radius:6px;border:1.5px solid var(--border);
+  font-size:11px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;background:#fff;transition:all .15s;
+}
+
+
+
+
+
+/* Card list */
+.card-item{background:var(--card-bg);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card-item .ques{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-item .meta{font-size:12px;color:var(--muted);white-space:nowrap}
+
+.toolbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty .icon{font-size:48px;margin-bottom:12px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .25s ease-out}
+
+.danger-zone{border:1px dashed #fca5a5;border-radius:var(--radius);padding:16px;margin-top:24px}
+.danger-zone h3{font-size:14px;color:var(--red);margin-bottom:8px}
+
+/* Option strip in question text */
+.question-options{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.question-options span{padding:2px 0}
+</style>
+</head>
+<body>
+<div class="container">
+<header><h1>公司金融 复习自测</h1><p>1135道题库 · 点击选项自动判对错 · 支持前后翻题</p></header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="quiz">自测</button>
+  <button class="tab" data-tab="add">添加题目</button>
+  <button class="tab" data-tab="cards">题库</button>
+  <button class="tab" data-tab="wrong">错题本</button>
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div id="tab-quiz">
+  <div class="progress-bar" id="quizProgress"><div class="fill" style="width:0%"></div></div>
+  <div id="quizContent"></div>
+  <div id="quizActions" style="display:none"></div>
+  <div id="chapterSelect" class="card" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong style="font-size:14px">选择章节</strong>
+      <div>
+        <button class="btn btn-small btn-outline" id="btnSelectAll">全选</button>
+        <button class="btn btn-small btn-outline" id="btnSelectNone">全不选</button>
+      </div>
+    </div>
+    <div id="chapterCheckboxes" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" id="btnStart">开始自测</button>
+    <button class="btn btn-outline" id="btnResetQuiz" style="display:none">重新开始</button>
+  </div>
+  <div style="margin-top:32px;text-align:center">
+    <button class="btn btn-small btn-danger" id="btnResetAll">重置全部做题记录</button>
+  </div>
+</div>
+
+<div id="tab-add" style="display:none">
+  <div class="card">
+    <div class="form-group"><label>题目</label><textarea id="inputQ" placeholder="输入题目..."></textarea></div>
+    <div class="form-group"><label>答案</label><textarea id="inputA" placeholder="输入答案..."></textarea></div>
+    <button class="btn btn-primary" id="btnAdd">添加</button>
+  </div>
+  <div class="card">
+    <h3 style="font-size:16px;margin-bottom:12px">批量导入</h3>
+    <div class="form-group">
+      <label>每行一组，题目和答案用 ||| 分隔</label>
+      <textarea id="batchInput" rows="6" placeholder="题目1 ||| 答案1&#10;题目2 ||| 答案2"></textarea>
+    </div>
+    <button class="btn btn-primary" id="btnBatch">批量添加</button>
+  </div>
+  <div class="toolbar" style="margin-top:16px">
+    <button class="btn btn-small btn-outline" id="btnExport">导出 JSON</button>
+    <button class="btn btn-small btn-outline" id="btnImport">导入 JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+  </div>
+  <div class="danger-zone">
+    <h3>危险操作</h3>
+    <button class="btn btn-small btn-danger" id="btnClearAll">清空全部题库</button>
+  </div>
+</div>
+
+<div id="tab-cards" style="display:none"><div id="cardsList"></div></div>
+<div id="tab-wrong" style="display:none"><div id="wrongList"></div></div>
+</div>
+
+<script>
+// ============ Data Layer ============
+const STORAGE_KEY = 'review_quiz_cards';
+
+function loadCards() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const cards = JSON.parse(raw); if (cards.length > 0) return cards; }
+    if (typeof EMBEDDED_QUESTIONS !== 'undefined' && EMBEDDED_QUESTIONS.length > 0) {
+      const cards = EMBEDDED_QUESTIONS.map(c => ({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6),
+        q: c.q, a: c.a, wrong: 0, correct: 0, lastResult: null
+      }));
+      saveCards(cards);
+      return cards;
+    }
+    return [];
+  } catch { return []; }
+}
+
+function saveCards(cards) { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
+
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function addCard(q, a) {
+  const cards = loadCards();
+  cards.push({ id: generateId(), q: q.trim(), a: a.trim(), wrong: 0, correct: 0, lastResult: null });
+  saveCards(cards);
+}
+
+function updateCardResult(id, passed) {
+  const cards = loadCards();
+  const card = cards.find(c => c.id === id);
+  if (!card) return;
+  if (passed) { card.correct++; card.lastResult = 'correct'; }
+  else { card.wrong++; card.lastResult = 'wrong'; }
+  saveCards(cards);
+}
+
+// ============ State ============
+let currentTab = 'quiz';
+let quizCards = [];
+let quizIndex = 0;
+let quizState = {}; // 'question' | 'answered'  per index: track what happened
+
+// ============ MC Detection ============
+function parseMCAnswer(answer) {
+  // Try to extract just the letter answer from the first line
+  const firstLine = answer.split('\n')[0].trim();
+  // Match pure letters: A, B, C, AB, ABC, ABCD etc
+  const m = firstLine.match(/^([A-L]+)$/);
+  if (m) return m[1];
+  return null;
+}
+
+function parseOptionsFromQuestion(question) {
+  // Match A.xxx B.xxx etc (single or multi line)
+  const re = /([A-L])[\.\、]\s*(.+?)(?=\s*[A-L][\.\、]|$)/gs;
+  const options = [];
+  let m;
+  while ((m = re.exec(question)) !== null) {
+    const text = m[2].trim();
+    if (text.length > 0) options.push({ letter: m[1], text: text });
+  }
+  return options;
+}
+
+function isMCQuestion(q, a) {
+  const mcAnswer = parseMCAnswer(a);
+  const options = parseOptionsFromQuestion(q);
+  return mcAnswer && options.length >= 2;
+}
+
+function stripOptionsFromQuestion(question) {
+  // Remove option lines, return just the question stem
+  const lines = question.split('\n');
+  const stemLines = [];
+  for (const line of lines) {
+    if (/^[A-L][\.\、\s]\s/.test(line.trim())) continue;
+    stemLines.push(line);
+  }
+  return stemLines.join('\n').trim();
+}
+
+// ============ Render ============
+function renderStats() {
+  const cards = loadCards();
+  const total = cards.length;
+  const wrongCount = cards.filter(c => c.wrong > c.correct).length;
+  const mastered = cards.filter(c => c.correct > c.wrong && c.correct > 0).length;
+  document.getElementById('statsBar').innerHTML =
+    '<div class="stat blue"><div class="num">'+total+'</div><div class="label">总题数</div></div>'+
+    '<div class="stat green"><div class="num">'+mastered+'</div><div class="label">已掌握</div></div>'+
+    '<div class="stat red"><div class="num">'+wrongCount+'</div><div class="label">薄弱题</div></div>'+
+    '<div class="stat"><div class="num">'+(total?Math.round(mastered/total*100):0)+'%</div><div class="label">掌握率</div></div>';
+}
+
+function renderQuiz() {
+  const el = document.getElementById('quizContent');
+  const actions = document.getElementById('quizActions');
+  const startBtn = document.getElementById('btnStart');
+  const resetBtn = document.getElementById('btnResetQuiz');
+  const progress = document.getElementById('quizProgress').querySelector('.fill');
+
+  if (quizCards.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="icon">📝</div><p>还没有题目，先去「添加题目」吧</p></div>';
+    actions.style.display = 'none';
+    startBtn.style.display = '';
+    resetBtn.style.display = 'none';
+    progress.style.width = '0%';
+    return;
+  }
+
+  if (quizIndex >= quizCards.length) {
+    const total = quizCards.length;
+    const passed = quizCards.filter(c => c._passed).length;
+    el.innerHTML =
+      '<div class="card" style="text-align:center;padding:48px 24px">'+
+      '<div style="font-size:56px;margin-bottom:16px">'+(passed===total?'🎉':passed>total/2?'👍':'💪')+'</div>'+
+      '<h2 style="margin-bottom:8px">本轮结束</h2>'+
+      '<p style="color:var(--muted);font-size:16px">正确 '+passed+' / '+total+'（'+Math.round(passed/total*100)+'%）</p></div>';
+    actions.style.display = 'none';
+    startBtn.style.display = 'none';
+    resetBtn.style.display = '';
+    progress.style.width = '100%';
+        return;
+  }
+
+  startBtn.style.display = 'none';
+  resetBtn.style.display = '';
+
+  const card = quizCards[quizIndex];
+  const pct = Math.round(quizIndex / quizCards.length * 100);
+  progress.style.width = pct + '%';
+
+  const isMC = isMCQuestion(card.q, card.a);
+  const mcAnswer = isMC ? parseMCAnswer(card.a) : null;
+  const options = isMC ? parseOptionsFromQuestion(card.q) : [];
+  const stem = isMC ? stripOptionsFromQuestion(card.q) : card.q;
+
+  // Check if this question was already answered
+  const alreadyAnswered = quizState[quizIndex];
+
+  let html = '<div class="card fade-in">';
+
+  // Chapter label from question text
+  const chMatch = stem.match(/^\[(.+?)\]\s*/);
+  if (chMatch) {
+    html += '<div class="quiz-chapter">'+escapeHtml(chMatch[1])+'</div>';
+  }
+
+  // Question text
+  const displayQ = chMatch ? stem.slice(chMatch[0].length) : stem;
+  html += '<div class="quiz-question">'+escapeHtml(displayQ)+'</div>';
+
+  if (isMC) {
+    const isMulti = mcAnswer.length > 1; // 多选
+
+    // Render option buttons for MC
+    html += '<div class="options-grid">';
+    for (const opt of options) {
+      let cls = 'option-btn';
+      if (alreadyAnswered) {
+        if (mcAnswer.includes(opt.letter)) cls += ' correct-choice';
+        else if (alreadyAnswered.userAnswer && alreadyAnswered.userAnswer.includes(opt.letter) && !mcAnswer.includes(opt.letter)) cls += ' wrong-choice';
+        cls += '" disabled';
+      } else {
+        cls += '" data-opt="'+opt.letter;
+      }
+      html += '<button class="'+cls+'"><span class="opt-letter">'+opt.letter+'.</span><span>'+escapeHtml(opt.text)+'</span></button>';
+    }
+    html += '</div>';
+
+    // Answer reveal area + confirm
+    if (alreadyAnswered) {
+      const isCorrect = alreadyAnswered._passed;
+      const ansText = card.a.split('\n').slice(1).join('\n').trim() || card.a;
+      html += '<div class="answer-reveal '+(isCorrect?'correct':'wrong')+'" style="display:block">';
+      html += '<div class="result-icon">'+(isCorrect?'✅ 正确！':'❌ 错误')+'</div>';
+      html += '<div style="font-size:13px;color:var(--muted)">正确答案：<strong>'+escapeHtml(mcAnswer)+'</strong></div>';
+      if (ansText !== mcAnswer) {
+        html += '<div class="answer-text">'+escapeHtml(ansText)+'</div>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="answer-reveal" id="answerReveal"></div>';
+      html += '<div style="text-align:center;margin-top:12px">'+
+        (isMulti ? '<span style="font-size:12px;color:var(--muted)">多选题，可多选后确认</span><br>' : '<span style="font-size:12px;color:var(--muted)">单选题，选择一个后确认</span><br>')+
+        '<button class="btn btn-primary" id="btnConfirm" disabled>确认答案</button></div>';
+    }
+  } else {
+    // Non-MC: click to reveal or already revealed
+    if (alreadyAnswered) {
+      html += '<div style="background:var(--primary-light);border-radius:10px;padding:16px">';
+      html += '<strong style="color:var(--primary)">答案：</strong><br><br>'+escapeHtml(card.a)+'</div>';
+
+      html += '<div class="self-check-actions">';
+      html += '<button class="btn btn-wrong" '+(alreadyAnswered._passed===false?'disabled style="opacity:.5"':'')+' id="btnSelfWrong">不会</button>';
+      html += '<button class="btn btn-correct" '+(alreadyAnswered._passed===true?'disabled style="opacity:.5"':'')+' id="btnSelfCorrect">会了</button>';
+      html += '</div>';
+    } else {
+      html += '<div id="flashcard" style="cursor:pointer;text-align:center;padding:24px;border:2px dashed var(--border);border-radius:10px;color:var(--muted);user-select:none">';
+      html += '👆 点击此处显示答案</div>';
+    }
+  }
+
+  html += '</div>';
+
+  // Navigation
+  html += '<div class="quiz-nav">';
+  html += '<button class="btn btn-nav" id="btnPrev" '+(quizIndex===0?'disabled':'')+'>← 上一题</button>';
+  html += '<span class="nav-info">'+(quizIndex+1)+' / '+quizCards.length+'</span>';
+  html += '<button class="btn btn-nav" id="btnNext" '+(quizIndex>=quizCards.length-1?'disabled':'')+'>下一题 →</button>';
+  html += '</div>';
+
+  el.innerHTML = html;
+  actions.style.display = 'none'; // We're using inline buttons now
+
+  // Render question strip
+  
+  // Event listeners
+  if (isMC && !alreadyAnswered) {
+    const isMulti = mcAnswer.length > 1;
+    const optionBtns = el.querySelectorAll('.option-btn:not([disabled])');
+    const confirmBtn = document.getElementById('btnConfirm');
+    let selectedLetters = new Set();
+
+    optionBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const letter = this.dataset.opt;
+        if (isMulti) {
+          // 多选: toggle
+          if (selectedLetters.has(letter)) {
+            selectedLetters.delete(letter);
+            this.classList.remove('selected');
+          } else {
+            selectedLetters.add(letter);
+            this.classList.add('selected');
+          }
+        } else {
+          // 单选: select one, deselect others
+          optionBtns.forEach(b => b.classList.remove('selected'));
+          selectedLetters.clear();
+          selectedLetters.add(letter);
+          this.classList.add('selected');
+        }
+        // Enable confirm if any selected
+        if (confirmBtn) confirmBtn.disabled = selectedLetters.size === 0;
+        // Store selection
+        el.dataset.pendingAnswer = Array.from(selectedLetters).sort().join('');
+      });
+    });
+
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', function() {
+        const userAnswer = el.dataset.pendingAnswer || '';
+        if (!userAnswer) return;
+        this.disabled = true;
+        optionBtns.forEach(b => b.disabled = true);
+        setTimeout(() => {
+          checkMCAnswer(userAnswer, mcAnswer, card);
+        }, 300);
+      });
+    }
+  }
+
+  if (!isMC && !alreadyAnswered) {
+    const fc = document.getElementById('flashcard');
+    if (fc) {
+      fc.addEventListener('click', function() { revealNonMC(card); });
+    }
+  }
+
+  if (!isMC && alreadyAnswered) {
+    const btnC = document.getElementById('btnSelfCorrect');
+    const btnW = document.getElementById('btnSelfWrong');
+    if (btnC && !btnC.disabled) btnC.addEventListener('click', () => selfCheck(card, true));
+    if (btnW && !btnW.disabled) btnW.addEventListener('click', () => selfCheck(card, false));
+  }
+
+  document.getElementById('btnPrev').addEventListener('click', goToPrev);
+  document.getElementById('btnNext').addEventListener('click', goToNext);
+
+  // Show answer button for MC (fallback)
+  const btnShow = document.getElementById('btnShowAnswer');
+  if (btnShow) {
+    btnShow.addEventListener('click', () => showMCAnswerOnly(card, mcAnswer));
+  }
+}
+
+// ============ Quiz Logic ============
+function checkMCAnswer(userLetter, correctAnswer, card) {
+  // Disable all option buttons
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  // Exact match: sort both strings for comparison (AB == BA)
+  const sortedUser = userLetter.split('').sort().join('');
+  const sortedCorrect = correctAnswer.split('').sort().join('');
+  const isCorrect = sortedUser === sortedCorrect;
+
+  // Highlight correct/wrong
+  document.querySelectorAll('.option-btn').forEach(b => {
+    const opt = b.dataset.opt || b.querySelector('.opt-letter')?.textContent.replace('.','');
+    if (correctAnswer.includes(opt)) b.classList.add('correct-choice');
+    if (userLetter.includes(opt) && !correctAnswer.includes(opt)) b.classList.add('wrong-choice');
+  });
+
+  // Show answer reveal
+  const reveal = document.getElementById('answerReveal');
+  if (reveal) {
+    reveal.style.display = 'block';
+    reveal.className = 'answer-reveal ' + (isCorrect ? 'correct' : 'wrong');
+    const ansRest = card.a.split('\n').slice(1).join('\n').trim();
+    reveal.innerHTML =
+      '<div class="result-icon">'+(isCorrect?'✅ 正确！':'❌ 错误')+'</div>'+
+      '<div style="font-size:13px;color:var(--muted)">正确答案：<strong>'+escapeHtml(correctAnswer)+'</strong></div>'+
+      (ansRest && ansRest !== correctAnswer ? '<div class="answer-text">'+escapeHtml(ansRest)+'</div>' : '');
+  }
+
+  // Update state
+  quizState[quizIndex] = { userAnswer: userLetter, _passed: isCorrect };
+  quizCards[quizIndex]._passed = isCorrect;
+  updateCardResult(card.id, isCorrect);
+
+    renderStats();
+
+  // Update nav buttons
+  const prevBtn = document.getElementById('btnPrev');
+  const nextBtn = document.getElementById('btnNext');
+  if (prevBtn) prevBtn.disabled = quizIndex === 0;
+  if (nextBtn) nextBtn.disabled = quizIndex >= quizCards.length - 1;
+
+}
+
+function showMCAnswerOnly(card, mcAnswer) {
+  const reveal = document.getElementById('answerReveal');
+  if (!reveal || reveal.style.display === 'block') return;
+  reveal.style.display = 'block';
+  reveal.className = 'answer-reveal correct';
+  const ansRest = card.a.split('\n').slice(1).join('\n').trim();
+  reveal.innerHTML =
+    '<div style="font-size:13px;color:var(--muted)">正确答案：<strong>'+escapeHtml(mcAnswer)+'</strong></div>'+
+    (ansRest && ansRest !== mcAnswer ? '<div class="answer-text">'+escapeHtml(ansRest)+'</div>' : '');
+}
+
+function revealNonMC(card) {
+  if (quizState[quizIndex]) return;
+  quizState[quizIndex] = { _passed: null };
+  renderQuiz();
+}
+
+function selfCheck(card, passed) {
+  quizState[quizIndex]._passed = passed;
+  card._passed = passed;
+  updateCardResult(card.id, passed);
+    renderStats();
+  renderQuiz();
+}
+
+function goToPrev() {
+  if (quizIndex > 0) {
+    quizIndex--;
+    renderQuiz();
+    document.getElementById('quizContent').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function goToNext() {
+  if (quizIndex < quizCards.length - 1) {
+    quizIndex++;
+    renderQuiz();
+    document.getElementById('quizContent').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+// ============ Chapter filtering ============
+let chapterSelection = {}; // persistent selection state
+
+function getChapters() {
+  const cards = loadCards();
+  const chapters = new Map();
+  for (const c of cards) {
+    const m = c.q.match(/^\[(.+?)\]/);
+    const ch = m ? m[1] : '其他';
+    if (!chapters.has(ch)) chapters.set(ch, 0);
+    chapters.set(ch, chapters.get(ch) + 1);
+  }
+  return chapters;
+}
+
+function renderChapterSelector() {
+  const chapters = getChapters();
+  const container = document.getElementById('chapterSelect');
+  const cbs = document.getElementById('chapterCheckboxes');
+  const hasQuiz = quizCards.length > 0 && quizIndex < quizCards.length;
+
+  // Hide during active quiz
+  if (hasQuiz || chapters.size <= 1) {
+    container.style.display = 'none';
+    return;
+  }
+  container.style.display = '';
+
+  // Initialize chapterSelection with all UNchecked if empty
+  if (Object.keys(chapterSelection).length === 0) {
+    for (const ch of chapters.keys()) chapterSelection[ch] = false;
+  }
+
+  // Sort by chapter number
+  const cnNums = {'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12,'十三':13,'十四':14};
+  const sorted = [...chapters.entries()].sort((a, b) => {
+    const ma = a[0].match(/第([^章]+)章/), mb = b[0].match(/第([^章]+)章/);
+    return (ma ? cnNums[ma[1]] || 99 : 99) - (mb ? cnNums[mb[1]] || 99 : 99);
+  });
+
+  let html = '';
+  for (const [ch, count] of sorted) {
+    const checked = chapterSelection[ch] !== false;
+    html += '<div class="chapter-chip'+(checked?' checked':'')+'" data-ch="'+escapeHtml(ch)+'">'+
+      escapeHtml(ch)+' <span class="count">'+count+'</span></div>';
+  }
+  cbs.innerHTML = html;
+
+  cbs.querySelectorAll('.chapter-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      const ch = this.dataset.ch;
+      chapterSelection[ch] = !chapterSelection[ch];
+      this.classList.toggle('checked', chapterSelection[ch]);
+    });
+  });
+
+  document.getElementById('btnSelectAll').onclick = () => {
+    cbs.querySelectorAll('.chapter-chip').forEach(chip => {
+      const ch = chip.dataset.ch;
+      chapterSelection[ch] = true;
+      chip.classList.add('checked');
+    });
+  };
+  document.getElementById('btnSelectNone').onclick = () => {
+    cbs.querySelectorAll('.chapter-chip').forEach(chip => {
+      const ch = chip.dataset.ch;
+      chapterSelection[ch] = false;
+      chip.classList.remove('checked');
+    });
+  };
+}
+
+function getSelectedChapterSet() {
+  return new Set(Object.entries(chapterSelection).filter(([,v]) => v).map(([k]) => k));
+}
+
+function startQuiz() {
+  const selectedChs = getSelectedChapterSet();
+
+  quizCards = loadCards().map(c => ({ ...c, _passed: false }));
+
+  if (selectedChs.size > 0) {
+    quizCards = quizCards.filter(c => {
+      const m = c.q.match(/^\[(.+?)\]/);
+      return m && selectedChs.has(m[1]);
+    });
+  }
+
+  if (quizCards.length === 0) { alert('所选章节没有题目！'); return; }
+  for (let i = quizCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [quizCards[i], quizCards[j]] = [quizCards[j], quizCards[i]];
+  }
+  quizIndex = 0;
+  quizState = {};
+  renderChapterSelector(); // hide it during quiz
+  renderQuiz();
+}
+
+// ============ Other tabs ============
+function renderCardsList() {
+  const cards = loadCards();
+  const el = document.getElementById('cardsList');
+  if (cards.length === 0) { el.innerHTML = '<div class="empty"><div class="icon">📭</div><p>题库为空</p></div>'; return; }
+  el.innerHTML = cards.map(c =>
+    '<div class="card-item">'+
+    '<span class="ques" title="'+escapeHtml(c.q)+'">'+escapeHtml(c.q)+'</span>'+
+    '<span class="meta">'+(c.lastResult==='correct'?'<span style="color:var(--green)">✓</span>':c.lastResult==='wrong'?'<span style="color:var(--red)">✗</span>':'')+'</span>'+
+    '<button class="btn btn-small btn-danger" data-del="'+c.id+'">删除</button></div>'
+  ).join('');
+  el.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      saveCards(loadCards().filter(c => c.id !== btn.dataset.del));
+      renderAll();
+    });
+  });
+}
+
+function renderWrongList() {
+  const cards = loadCards().filter(c => c.wrong > c.correct);
+  const el = document.getElementById('wrongList');
+  if (cards.length === 0) { el.innerHTML = '<div class="empty"><div class="icon">✅</div><p>没有薄弱题，继续保持！</p></div>'; return; }
+  el.innerHTML = cards.map(c =>
+    '<div class="card" style="cursor:pointer" data-id="'+c.id+'">'+
+    '<div style="font-weight:600;font-size:15px;margin-bottom:8px">'+escapeHtml(c.q)+'</div>'+
+    '<div style="color:var(--muted);font-size:14px;display:none" class="wrong-answer">'+escapeHtml(c.a)+'</div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-top:8px">错误 '+c.wrong+' 次 · 正确 '+c.correct+' 次</div>'+
+    '<div style="font-size:12px;color:var(--primary);margin-top:4px">点击显示/隐藏答案</div></div>'
+  ).join('');
+  el.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => {
+      const ans = card.querySelector('.wrong-answer');
+      ans.style.display = ans.style.display === 'none' ? 'block' : 'none';
+    });
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ============ Parse batch ============
+function parseBatch(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  const seps = ['|||', '---', '>>>'];
+  const cards = [];
+  for (const line of lines) {
+    let sep = null;
+    for (const s of seps) { if (line.includes(s)) { sep = s; break; } }
+    if (!sep) continue;
+    const idx = line.indexOf(sep);
+    const q = line.slice(0, idx).trim();
+    const a = line.slice(idx + sep.length).trim();
+    if (q && a) cards.push({ q, a });
+  }
+  return cards;
+}
+
+// ============ Export/Import ============
+function exportJSON() {
+  const data = JSON.stringify(loadCards(), null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'quiz-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data)) throw new Error('格式错误');
+      const existing = loadCards();
+      let added = 0;
+      for (const item of data) {
+        if (item.q && item.a) {
+          existing.push({ id: generateId(), q: item.q, a: item.a, wrong: 0, correct: 0, lastResult: null });
+          added++;
+        }
+      }
+      saveCards(existing); renderAll();
+      alert('导入了 '+added+' 道题目');
+    } catch(e) { alert('导入失败：文件格式不正确'); }
+  };
+  reader.readAsText(file);
+}
+
+// ============ Tab switching ============
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('tab-'+tab).style.display = '';
+  if (tab === 'cards') renderCardsList();
+  if (tab === 'wrong') renderWrongList();
+}
+
+function renderAll() {
+  renderStats();
+  if (currentTab === 'quiz') { renderQuiz(); renderChapterSelector(); }
+  if (currentTab === 'cards') renderCardsList();
+  if (currentTab === 'wrong') renderWrongList();
+}
+
+// ============ Init ============
+function init() {
+  renderStats(); renderQuiz(); renderChapterSelector();
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
+  document.getElementById('btnAdd').addEventListener('click', () => {
+    const q = document.getElementById('inputQ').value.trim();
+    const a = document.getElementById('inputA').value.trim();
+    if (!q || !a) { alert('题目和答案都不能为空'); return; }
+    addCard(q, a);
+    document.getElementById('inputQ').value = '';
+    document.getElementById('inputA').value = '';
+    renderAll();
+  });
+  document.getElementById('btnBatch').addEventListener('click', () => {
+    const text = document.getElementById('batchInput').value;
+    const cards = parseBatch(text);
+    if (cards.length === 0) { alert('没有识别到题目，请检查格式'); return; }
+    const all = loadCards();
+    cards.forEach(c => all.push({ id: generateId(), q: c.q, a: c.a, wrong: 0, correct: 0, lastResult: null }));
+    saveCards(all);
+    document.getElementById('batchInput').value = '';
+    renderAll();
+    alert('添加了 '+cards.length+' 道题目');
+  });
+  document.getElementById('btnStart').addEventListener('click', startQuiz);
+  document.getElementById('btnResetQuiz').addEventListener('click', startQuiz);
+  document.getElementById('btnExport').addEventListener('click', exportJSON);
+  document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    if (e.target.files[0]) importJSON(e.target.files[0]);
+    e.target.value = '';
+  });
+  document.getElementById('btnClearAll').addEventListener('click', () => {
+    if (confirm('确定要清空全部题库吗？此操作不可恢复！\n\n建议先「导出 JSON」备份。')) {
+      saveCards([]); quizCards = []; renderAll();
+    }
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    if (confirm('确定要重置全部做题记录吗？\n\n所有正确/错误次数将被清零，题库恢复到初始状态。')) {
+      saveCards([]);
+      quizCards = [];
+      quizIndex = 0;
+      quizState = {};
+      chapterSelection = {};
+      renderAll();
+    }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (currentTab !== 'quiz' || quizCards.length === 0) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goToNext(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goToPrev(); }
+    // Number keys 1-6 toggle option, Enter to confirm, for unanswered MC questions
+    if (!quizState[quizIndex] && isMCQuestion(quizCards[quizIndex].q, quizCards[quizIndex].a)) {
+      const opts = parseOptionsFromQuestion(quizCards[quizIndex].q);
+      const mcAns = parseMCAnswer(quizCards[quizIndex].a);
+      const isMulti = mcAns.length > 1;
+      const el = document.getElementById('quizContent');
+      const num = parseInt(e.key);
+      if (num >= 1 && num <= opts.length) {
+        const letter = opts[num-1].letter;
+        const btn = document.querySelector('.option-btn[data-opt="'+letter+'"]');
+        if (!btn || btn.disabled) return;
+        if (isMulti) {
+          btn.classList.toggle('selected');
+        } else {
+          document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        }
+        // Update pending answer
+        const sel = Array.from(document.querySelectorAll('.option-btn.selected'))
+          .map(b => b.dataset.opt).sort().join('');
+        el.dataset.pendingAnswer = sel;
+        const confirmBtn = document.getElementById('btnConfirm');
+        if (confirmBtn) confirmBtn.disabled = !sel;
+      }
+      if (e.key === 'Enter') {
+        const pending = el.dataset.pendingAnswer;
+        if (pending) {
+          document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+          const confirmBtn = document.getElementById('btnConfirm');
+          if (confirmBtn) confirmBtn.disabled = true;
+          setTimeout(() => checkMCAnswer(pending, mcAns, quizCards[quizIndex]), 300);
+        }
+      }
+    }
+  });
+}
+
+init();
+</script>
+
+<script>
+const EMBEDDED_QUESTIONS = [{"q":"[第一章 公司概述] 1. 辨析“法人”与“自然人”在民事权利能力上的差异。","a":"法人是法律拟制的“人”，具有民事权利能力和行为能力，可独立享有权利、承担义务；自然人基于自然出生，权利能力始于出生、终于死亡。法人权利能力受法律限制（如无法结婚），自然人权利能力范围更广。"},{"q":"[第一章 公司概述] 2. 辨析“有限责任”与“无限责任”的核心区别。","a":"有限责任是债务人仅以特定财产（如出资额）清偿债务，不足部分无需承担；无限责任是债务人需以全部财产清偿债务，直至债务结清。"},{"q":"[第一章 公司概述] 3. 比较“个体工商户”与“个人独资企业”的主要差异。","a":"个体工商户无需经营场所和名称，投资者与经营者必须为同一人，不可设立分支机构，无需财务制度；个人独资企业需经营场所和名称，投资者与经营者可分离，可设立分支机构，需财务制度。两者均承担无限责任。"},{"q":"[第一章 公司概述] 4. 辨析“普通合伙企业”与“有限合伙企业”的责任形式差异。","a":"普通合伙企业中，所有合伙人承担无限连带责任；有限合伙企业中，普通合伙人承担无限连带责任，有限合伙人以出资额为限承担有限责任。"},{"q":"[第一章 公司概述] 5. 解释“公司所有权与控制权分离”的含义及其对公司治理的影响。","a":"所有权属于股东（股东大会），控制权由董事会和管理层掌握，形成“两权分离”。影响：利于专业化管理，但可能产生委托代理问题（股东与管理层利益冲突）。"},{"q":"[第一章 公司概述] 1. 需缴纳双重税收的企业形式是\nA.个体工商户 B.普通合伙企业 C.有限责任公司 D.个人独资企业","a":"C"},{"q":"[第一章 公司概述] 2. 个体工商户与个人独资企业的共同点是？\nA. 需设立财务制度 B. 投资者承担无限责任 C. 可设立分支机构 D. 以企业身份参与法律活动","a":"B"},{"q":"[第一章 公司概述] 3. 根据《合伙企业法》不能成为普通合伙人的是？\nA. 国有企业 B. 自然人 C. 民营企业 D. 外资企业","a":"A"},{"q":"[第一章 公司概述] 4. 公司制企业の核心特征是？\nA. 无限责任 B. 两权分离 C. 生命有限 D.双重纳税","a":"B"},{"q":"[第一章 公司概述] 5. 有限合伙企业中，有限合伙人的权利は\nA.参与经营决策 B.劳务出资 C.以出资额为限承担责任 D.对外代表企业","a":"C"},{"q":"[第一章 公司概述] 6. 「揭开公司面纱」制度的适用情形是\nA.公司盈利不佳 B.股东滥用法人独立地位逃避债务 C.股价下跌 D.股东未参与经营","a":"B"},{"q":"[第一章 公司概述] 7. 个人业主制的优点不包括\nA.设立手续简单 B.税收管理宽松 C.融资便利 D.所有权与控制权统一","a":"C"},{"q":"[第一章 公司概述] 8. 特殊普通合伙企业中，无过错合伙人对债务承担\nA.无限责任 B.有限责任（以出资额为限） C.连带责任 D.不承担责任","a":"B"},{"q":"[第一章 公司概述] 9. 公司制与合伙制的根本区别在于\nA.是否缴纳企业所得税 B.是否具有法人资格 C.是否有多个投资者 D.是否需要登记注册","a":"B\n**多选**"},{"q":"[第一章 公司概述] 多选\n1.公司制企业的特点包括\nA.法人资格 B.有限责任 C.所有权与控制权分离 D.生命无限","a":"ABCD"},{"q":"[第一章 公司概述] 2.普通合伙企业的特征有\nA.合伙人人数无上限 B.所有合伙人承担无限连带责任 C.可设立分支机构 D.需缴纳企业所得税","a":"AB"},{"q":"[第一章 公司概述] 3.「揭开公司面纱」的适用情形包括\nA.股东滥用法人独立地位逃避债务 B.一人公司财产与股东财产混同 C.公司亏损严重 D.股东未足额出资","a":"AB"},{"q":"[第一章 公司概述] 4.个人业主制的缺点包括\nA.融资困难 B.风险巨大（无限责任） C.企业连续性差 D.税收负担重","a":"ABC"},{"q":"[第一章 公司概述] 5.有限合伙企业的组成要求包括\nA.至少1名普通合伙人 B.至少1名有限合伙人 C.合伙人总数≤50人 D.有限合伙人可参与经营决策","a":"ABC"},{"q":"[第一章 公司概述] 1.某创业者计划开设小型餐饮店铺，初期资金有限且希望独享收益。从企业形式选择角度分析应选择“个体工商户”还是“个人独资企业”？","a":"应选择个体工商户。理由：设立手续更简单（无需经营场所和名称），税收管理宽松，适合小型经营；个人独资企业需财务制度，成本较高，且创业者无分支机构需求。"},{"q":"[第一章 公司概述] 2.某律师事务所拟采用“特殊普通合伙”形式，分析其原因及对合伙人责任的影响。","a":"原因：律师事务所属于专业服务机构，适合特殊普通合伙。影响：若某合伙人因故意或重大过失导致债务，该合伙人承担无限责任，其他合伙人以财产份额为限承担有限责任，避免无过错合伙人“买单”。"},{"q":"[第一章 公司概述] 1.比较三种企业形式在“责任形式”“融资能力”“存续期限”的差异。","a":"责任形式：个人业主制和合伙制为无限责任，公司制为有限责任；融资能力：公司制最强（可发行股票债券），合伙制次之，个人业主制最弱；存续期限：公司制无限（不受股东变动影响），个人业主制和合伙制受业主/合伙人寿命或退出影响。"},{"q":"[第一章 公司概述] 2.比较普通合伙企业与有限合伙企业在合伙人资格、经营决策、责任承担的不同。","a":"合伙人资格：普通合伙企业无上限，有限合伙企业2-50人；经营决策：普通合伙企业需全体普通合伙人一致同意，有限合伙企业由普通合伙人执行；责任承担：普通合伙人无限连带责任，有限合伙人有限责任。"},{"q":"[第一章 公司概述] 1.根据“图1-1 民事主体关系图”，说明法人与非法人组织的核心区别，并指出公司制企业属于哪一类民事主体。","a":"区别：法人具有独立民事权利能力和行为能力，可独立承担民事责任；非法人组织不能独立承担民事责任。公司制企业属于“法人”。"},{"q":"[第一章 公司概述] 2.根据“表1-2 普通合伙企业与有限合伙企业比较”，分析有限合伙人“不得以劳务出资”的原因。","a":"有限合伙人承担有限责任，不参与经营管理，劳务出资难以量化其价值，且无法作为责任承担的财产基础。"},{"q":"[第一章 公司概述] 1.案例：甲、乙、丙成立普通合伙企业，甲因重大过失导致企业债务100万元。分析乙、丙是否需承担无限连带责任，并说明法律依据。","a":"是。根据《合伙企业法》，普通合伙企业中，合伙人对债务承担无限连带责任，除非属于“特殊普通合伙”且无过错合伙人以财产份额为限承担责任。"},{"q":"[第一章 公司概述] 2.案例：某一人公司股东将公司资金转入个人账户用于购房，导致公司无法偿还债务。债权人能否要求股东承担连带责任？依据是什么？","a":"能。根据《公司法》，一人公司股东不能证明公司财产独立于个人财产的，需对公司债务承担连带责任（揭开公司面纱制度）。"},{"q":"[第一章 公司概述] 1.方案：某团队拟成立一家环保科技公司，预计需吸引风险投资且创始人希望控制权集中。设计企业形式（有限责任公司/股份有限公司）及股权结构方案，并说明理由。","a":"选择“有限责任公司”。理由：股东人数上限50人，便于控制权集中；可通过“同股不同权”设计（如AB股）保障创始人控制权，同时满足风投的股权融资需求。"},{"q":"[第一章 公司概述] 2.方案：某律师事务所拟扩大规模，需吸收10名新合伙人（含5名资深律师和5名投资型合伙人）。设计合伙企业类型及合伙人责任分配方案。","a":"选择“有限合伙企业”。5名资深律师为普通合伙人（执行事务，无限连带责任），5名投资型合伙人为有限合伙人（不参与经营，以出资额为限承担责任）。"},{"q":"[第一章 公司概述] 6.辨析“公司价值最大化”与“股价最大化”的目标差异。","a":"公司价值最大化关注所有利益相关者（股东、债权人、员工等），股价最大化仅关注股东利益，以股价为核心指标。股价最大化需以市场有效、无外部成本等为假设。"},{"q":"[第一章 公司概述] 7.辨析“有效市场假说”三种形态的信息反映范围。","a":"弱型有效市场反映历史交易信息（成交价、成交量）；半强型反映所有公开信息（盈利、财务数据）；强型反映所有信息（包括内幕信息）。"},{"q":"[第一章 公司概述] 8.解释“委托代理问题”的含义及其产生原因。","a":"指因所有权与控制权分离，股东（委托人）与管理层（代理人）利益不一致导致的冲突。原因：管理层可能追求自身利益（如高薪）而非股东财富最大化。"},{"q":"[第一章 公司概述] 单选\n11.公司经营目标应具备的特征不包括？\nA.清晰明了 B.可测度 C.短期性 D.无外部成本","a":"C"},{"q":"[第一章 公司概述] 12.股价最大化的假设条件不包括？\nA.经理人以股东利益最大化为目标 B.市场完全有效 C.存在社会成本 D.债权人利益受保护","a":"C"},{"q":"[第一章 公司概述] 13.弱型有效市场中，哪种分析方法无效？\nA.技术分析 B.基本分析 C.内幕信息分析 D.宏观分析","a":"A"},{"q":"[第一章 公司概述] 14.公司目标的首要特征是？\nA.可测度 B.清晰性 C.无外部成本 D.长期性","a":"B"},{"q":"[第一章 公司概述] 15.下列哪种情况不符合“无外部成本”要求？\nA.烟草公司向未成年人广告 B.化工企业减少污染 C.科技公司研发环保技术 D.食品企业保障安全","a":"A"},{"q":"[第一章 公司概述] 16.半强型有效市场中，股价反映的信息包括？\nA.历史交易数据 B.公开财务报告 C.内幕信息 D.A和B","a":"D"},{"q":"[第一章 公司概述] 17.理想条件下公司的最优目标是？\nA.利润最大化 B.销售收入最大化 C.股价最大化 D.市场份额最大化","a":"C"},{"q":"[第一章 公司概述] 18.委托代理问题产生的根本原因是？\nA.两权分离 B.信息不对称 C.股东人数过多 D.管理层能力不足","a":"A"},{"q":"[第一章 公司概述] 19.不能缓解委托代理问题的机制是？\nA.股权激励 B.外部接管威胁 C.增加管理层薪酬 D.监事会监督","a":"C"},{"q":"[第一章 公司概述] 20.非上市公司的经营目标通常是？\nA.股价最大化 B.公司价值最大化 C.利润最大化 D.市场份额最大化","a":"B\n**多选**"},{"q":"[第一章 公司概述] 多选\n6.公司目标的特征包括？\nA.清晰明了 B.可测度 C.无外部成本 D.单一性","a":"ABCD"},{"q":"[第一章 公司概述] 7.有效市场假说的三种形态包括？\nA.弱型有效 B.半弱型有效 C.半强型有效 D.强型有效","a":"ACD"},{"q":"[第一章 公司概述] 8.股价最大化的假设条件包括？\nA.经理人以股东利益最大化为目标 B.市场有效 C.无社会成本 D.债权人利益受保护","a":"ABCD"},{"q":"[第一章 公司概述] 9.解决委托代理问题的内部渠道包括？\nA.股权激励 B.外部接管威胁 C.董事会监督 D.经理人市场声誉","a":"AC"},{"q":"[第一章 公司概述] 10.公司价值最大化目标的缺点包括？\nA.忽略债权人利益 B.难以衡量 C.可能产生社会成本 D.导致短期行为","a":"BC"},{"q":"[第一章 公司概述] 1.论述公司选择“股价最大化”作为经营目标的理论依据及其现实局限性。","a":"理论依据：股价易观测、即时反馈、反映长期效应、可优化决策。局限性：假设条件难满足（经理人自利、市场无效、存在社会成本），可能导致短期行为（如操纵股价）。"},{"q":"[第一章 公司概述] 2.分析有效市场假说对公司财务决策的影响。","a":"若市场有效，股价反映所有信息，公司融资和投资决策需基于市场信号；若无效，股价偏离价值，管理层需通过信息披露修正股价。例如，半强型有效市场中，公司应避免试图通过财务造假抬高股价。"},{"q":"[第一章 公司概述] 3.论述“委托代理问题”的表现形式及缓解机制。","a":"表现：管理层偷懒、在职消费、过度投资。缓解机制：外部（经理人市场、接管威胁）、内部（股权激励、监事会监督、薪酬与绩效挂钩）。"},{"q":"[第一章 公司概述] 4.为什么公司目标应具备“无外部成本”特征？举例说明违背该特征的后果。","a":"“无外部成本”指目标不损害社会或他人利益。例如，烟草公司向未成年人广告虽增加收入，但导致社会健康成本，违背该特征可能引发监管干预或企业声誉受损。"},{"q":"[第一章 公司概述] 5.比较“公司价值最大化”“股权价值最大化”“股价最大化”的适用条件。","a":"公司价值最大化适用于非上市公司（无股价），需平衡多方利益；股权价值最大化适用于股权集中的公司，可能忽视债权人利益；股价最大化适用于上市公司，需市场有效、无外部成本等严格假设。"},{"q":"[第一章 公司概述] 3.案例：某上市公司为维持股价，通过财务造假虚增利润。评价该行为是否符合“股价最大化”目标的假设条件，并说明后果。","a":"不符合。股价最大化需以“市场有效、信息透明”为假设，财务造假导致股价偏离真实价值，损害投资者利益，可能引发监管处罚和退市风险。"},{"q":"[第一章 公司概述] 1.根据延伸阅读，简述Jensen & Meckling（1976）提出的“委托代理问题”的三类表现形式。","a":"第一类：股东与管理层冲突（股权代理成本），管理层可能通过在职消费、偷懒等损害股东利益；第二类：股东与债权人冲突（债务代理成本），股东可能投资高风险项目损害债权人利益；第三类：大股东与小股东冲突，大股东可能通过关联交易侵占小股东利益。"},{"q":"[第一章 公司概述] 2.根据“表2-1 公司目标理论演进”，分析“利益相关者理论”对传统“股东至上主义”的批判。","a":"利益相关者理论认为公司目标应兼顾股东、员工、债权人、社区等多方利益，批判股东至上主义忽视社会责任，可能导致环境污染、员工权益受损等外部成本，主张通过利益协调实现长期可持续发展。"},{"q":"[第一章 公司概述] 3. 某上市公司CEO为提升短期股价，推迟研发投入并削减员工培训预算。分析该行为是否符合“股价最大化”目标的长期导向，并说明后果。","a":"不符合。股价最大化需反映长期价值，推迟研发和培训虽短期降低成本、抬高利润，但会削弱公司长期竞争力，导致股价后续下跌。例如，技术落后可能被竞争对手超越，员工技能不足影响生产效率。"},{"q":"[第一章 公司概述] 4. 某投资者发现某公司股价持续低于其净资产，认为市场无效。若市场为半强型有效，分析该投资者能否通过公开财务报告发现投资机会。","a":"不能。半强型有效市场中，股价已反映所有公开信息（包括财务报告），投资者无法通过基本分析获利。股价低于净资产可能因市场对公司未来风险的定价，而非信息未被反映。"},{"q":"[第一章 公司概述] 5. 某家族企业股东担心职业经理人损害其利益，设计“股权激励+每年审计”的组合机制。分析该机制如何缓解委托代理问题。","a":"股权激励将经理人利益与股东利益绑定（股价上涨则期权增值），激励其提升公司价值；年度审计通过外部监督减少信息不对称，抑制偷懒或财务造假行为，双重机制降低代理成本。"},{"q":"[第一章 公司概述] 3.比较“利润最大化”与“公司价值最大化”在决策导向、可测性、长期效应的差异。","a":"决策导向：利润最大化短期导向（如削减研发），公司价值最大化长期导向；可测性：利润易计量，公司价值需估值模型（难测）；长期效应：利润最大化可能损害长期竞争力，公司价值最大化兼顾可持续发展。"},{"q":"[第一章 公司概述] 9. 辨析“一级市场”与“二级市场”的核心功能差异。","a":"一级市场是发行市场，功能是融资（如IPO）；二级市场是交易市场，功能是提供流动性和价格发现（如股票买卖）。一级市场资金流向企业，二级市场资金在投资者间转移。"},{"q":"[第一章 公司概述] 10. 辨析“货币市场”与“资本市场”的融资期限与工具差异。","a":"货币市场融资期限≤1年，工具为短期（国库券、同业拆借）；资本市场融资期限≥1年，工具为长期（股票、债券）。货币市场风险低、收益稳定，资本市场风险高、收益波动大。"},{"q":"[第一章 公司概述] 21. 下列属于权益类金融工具的是？\nA. 公司债券 B. 普通股股票 C. 银行贷款 D. 商业票据","a":"B"},{"q":"[第一章 公司概述] 22. 一级市场的主要功能是？\nA. 提供流动性 B. 价格发现 C. 融资 D. 风险分散","a":"C"},{"q":"[第一章 公司概述] 23. 下列属于间接融资工具的是？\nA. 股票 B. 企业债券 C. 银行存单 D. 政府债券","a":"C"},{"q":"[第一章 公司概述] 24. 我国主板市场的上市条件不包括？\nA. 连续3年盈利 B. 最近3年主营业务稳定 C. 股本总额≥5000万元 D. 无亏损记录","a":"D"},{"q":"[第一章 公司概述] 25. 金融市场的核心功能是？\nA. 资金融通 B. 风险管理 C. 资源配置 D. 价格发现","a":"A"},{"q":"[第一章 公司概述] 26. 下列不属于货币市场工具的是？\nA. 国库券 B. 商业票据 C. 股票 D. 同业拆借","a":"C"},{"q":"[第一章 公司概述] 27. 公司通过IPO融资属于？\nA. 一级市场直接融资 B. 二级市场直接融资 C. 一级市场间接融资 D. 二级市场间接融资","a":"A"},{"q":"[第一章 公司概述] 28. 强型有效市场中，投资者无法通过何种信息获利？\nA. 历史交易数据 B. 公开财务报告 C. 内幕信息 D. 行业研报","a":"C"},{"q":"[第一章 公司概述] 29. 下列属于资本市场工具的是？\nA. 6个月期国债 B. 3年期企业债券 C. 银行承兑汇票 D. 活期存款","a":"B"},{"q":"[第一章 公司概述] 30. 金融中介在间接融资中的作用不包括？\nA. 降低信息不对称 B. 分散风险 C. 创造流动性 D. 直接参与企业经营","a":"D\n**多选**"},{"q":"[第一章 公司概述] 11. 下列属于直接融资的优点的是？\nA. 融资成本低 B. 资金使用灵活 C. 信息透明度高 D. 风险分散","a":"ABC"},{"q":"[第一章 公司概述] 16.我国多层次资本市场体系包括？\nA. 主板 B. 科创板 C. 新三板 D. 区域性股权市场","a":"ABCD"},{"q":"[第一章 公司概述] 17.金融市场的参与者包括？\nA. 政府 B. 企业 C. 金融机构 D. 个人投资者","a":"ABCD"},{"q":"[第一章 公司概述] 18.债券与股票的区别在于？\nA. 收益稳定性 B. 清偿顺序 C. 参与决策权 D. 期限","a":"ABCD"},{"q":"[第一章 公司概述] 19.影响股票价格的因素包括？\nA. 公司盈利 B. 宏观经济政策 C. 市场情绪 D. 行业前景","a":"ABCD"},{"q":"[第一章 公司概述] 20.下列属于衍生金融工具的是？\nA. 股票期权 B. 股指期货 C. 可转换债券 D. 远期合约","a":"ABD"},{"q":"[第一章 公司概述] 21.金融市场的功能包括？\nA. 资金融通 B. 价格发现 C. 风险管理 D. 资源配置","a":"ABCD"},{"q":"[第一章 公司概述] 22.公司债券发行的条件包括？\nA. 净资产规模达标 B. 连续盈利记录 C. 信用评级 D. 抵押担保","a":"ABC"},{"q":"[第一章 公司概述] 23.有效市场假说对投资者的启示是？\nA.弱型有效市场：技术分析无效 B. 半强型有效市场：基本分析无效\nC.强型有效市场：内幕交易无效 D. 市场无效时：主动管理策略可能获利","a":"ABCD"},{"q":"[第一章 公司概述] 24.下列属于资本市场特点的是？\nA. 融资期限长（≥1年） B. 风险较高 C. 收益稳定 D. 主要解决长期资金需求","a":"ABD"},{"q":"[第一章 公司概述] 3.某公司计划通过发行股票融资，分析二级市场股价对其融资规模的影响。","a":"二级市场股价直接影响一级市场发行定价。若二级市场股价较高，公司新发股票可按更高价格发行（如参考市盈率定价），同等发行规模下融资额增加；若股价低迷，发行价可能低于预期，导致融资规模缩水甚至发行失败。例如，若公司计划发行1000万股，二级市场股价为10元时，融资额可达1亿元；若股价跌至5元，融资额仅5000万元。"},{"q":"[第一章 公司概述] 4.某投资者认为“中国股票市场是弱型有效市场”，分析其投资策略应如何调整。","a":"弱型有效市场中，股价已反映历史交易信息，技术分析（如K线、成交量）无效。投资者应放弃技术分析，转向基本分析（如公司财务数据、行业前景）或内幕信息（若合法获取）。例如，可通过分析公司盈利增长、市盈率等基本面指标选择价值股。"},{"q":"[第一章 公司概述] 5.某化工企业拟通过债券市场融资，从“投资者保护”角度分析其发行债券需满足的核心条件。","a":"需明确债券利率、偿还期限、担保措施（如有），并披露公司财务状况（如资产负债率、现金流）。根据教材，债券持有者有权优先受偿，企业需确保信息透明，避免通过资产转移损害债权人利益，必要时提供抵押品以降低投资者风险。"},{"q":"[第一章 公司概述] 6. 论述金融市场对公司治理的监督作用。","a":"金融市场通过股价波动反映公司经营状况，形成外部监督压力；控制权市场（如敌意收购）可替换低效管理层；债权人通过债务契约约束公司行为（如限制高风险投资）。例如，股价下跌可能引发股东不满，推动董事会更换CEO。"},{"q":"[第一章 公司概述] 7. 分析公司融资方式选择（股权融资vs债权融资）的影响因素。","a":"影响因素包括：公司财务状况（如资产负债率）、融资成本（利率vs股息）、控制权需求（股权融资可能稀释控制权）、行业特性（高风险行业倾向股权融资）、市场环境（牛市倾向股权融资）。"},{"q":"[第一章 公司概述] 3.比较直接融资与间接融资在融资效率、风险承担、信息透明度的差异。","a":"融资效率：直接融资更高（无中介环节），间接融资更低（需支付中介费用）；风险承担：直接融资由投资者承担，间接融资由金融中介承担；信息透明度：直接融资要求公开披露（如招股书），间接融资信息仅在中介与融资方间传递。"},{"q":"[第七章 风险与收益] 1. 收益率的定义是什么？请写出其计算公式。","a":"收益率是投资价值在一段时间内的百分比变化，公式为 ( R = \\frac{P\\_1 + C\\_1 - P\\_0}{P\\_0} )，其中 ( P\\_0 ) 为初始价格，( P\\_1 ) 为期末价格，( C\\_1 ) 为期间现金流。"},{"q":"[第七章 风险与收益] 2. 期望收益率与方差的经济含义是什么？","a":"期望收益率是收益率的加权平均值，衡量平均收益；方差是收益率偏离期望的平方的加权平均，衡量风险。"},{"q":"[第七章 风险与收益] 3. 请解释标准差与方差的关系，并说明为何标准差更常用于度量风险。","a":"标准差是方差的平方根；标准差与收益率具有相同量纲，更直观反映风险大小。"},{"q":"[第七章 风险与收益] 1.某股票初始价格50元，年末价格55元，期间股利2元，则年收益率为（ ）\nA. 10% B. 14% C. 4% D. 12%","a":"B"},{"q":"[第七章 风险与收益] 2.收益率概率分布中，若所有状态的概率之和不为1，则（ ）\nA. 期望收益率无法计算 B. 方差为负 C. 概率分布无效 D. 标准差为0","a":"C"},{"q":"[第七章 风险与收益] 3.某证券在繁荣（30%概率）、正常（50%）、衰退（20%）状态下的收益率分别为20%、10%、-5%，则期望收益率为（ ）\nA. 10% B. 11% C. 12% D. 13%","a":"B"},{"q":"[第七章 风险与收益] 4.方差的计算公式中，权重为（ ）\nA. 收益率 B. 概率 C. 时间 D. 价格","a":"B"},{"q":"[第七章 风险与收益] 5.下列关于无风险资产的说法正确的是（ ）\nA. 期望收益率为0 B. 方差为0 C. 标准差为1 D. 与其他资产协方差为正","a":"B"},{"q":"[第七章 风险与收益] 6.某证券收益率方差为0.04，则标准差为（ ）\nA. 0.02 B. 0.2 C. 0.4 D. 2","a":"B"},{"q":"[第七章 风险与收益] 7.收益率概率分布为对称分布时，标准差（ ）风险\nA. 高估 B. 低估 C. 准确衡量 D. 无法判断","a":"C"},{"q":"[第七章 风险与收益] 8.下列哪项不属于收益率的概率分布特征（ ）\nA. 期望 B. 方差 C. 中位数 D. 协方差","a":"D"},{"q":"[第七章 风险与收益] 1.收益率的组成部分包括（ ）\nA. 资本利得率 B. 股息率 C. 无风险利率 D. 风险溢价","a":"AB"},{"q":"[第七章 风险与收益] 2.度量风险的指标有（ ）\nA. 方差 B. 标准差 C. 期望收益率 D. 协方差","a":"AB"},{"q":"[第七章 风险与收益] 3.关于期望收益率，下列说法正确的有（ ）\nA. 是加权平均收益率 B. 反映平均收益水平 C. 必然大于最低收益率 D. 与风险正相关","a":"ABC"},{"q":"[第七章 风险与收益] 4.无风险资产的特征包括（ ）\nA. 方差为0 B. 与其他资产协方差为0 C. 期望收益率为无风险利率 D. 标准差为1","a":"ABC"},{"q":"[第七章 风险与收益] 5.收益率概率分布的描述需要包含（ ）\nA. 可能的收益率取值 B. 对应概率 C. 协方差 D. 相关系数","a":"AB"},{"q":"[第七章 风险与收益] 问题：计算该投资的收益率。","a":"R=(110+5-100)/100=15%。"},{"q":"[第七章 风险与收益] 问题：计算期望收益率和方差。","a":"期望收益率=0.2×30%+0.6×10%+0.2×(-20%)=8%；方差=0.2×(30%-8%)²+0.6×(10%-8%)²+0.2×(-20%-8%)²=0.0256。"},{"q":"[第七章 风险与收益] 4. 历史收益率的算术平均与几何平均有何区别？","a":"算术平均是简单平均，适用于估计未来单期收益；几何平均考虑复利，适用于多期平均收益。"},{"q":"[第七章 风险与收益] 5. 样本方差为何使用自由度n-1而非n？","a":"样本方差用样本均值估计总体均值，自由度减少1，以修正估计偏差。"},{"q":"[第七章 风险与收益] 问题：计算算术平均收益率和样本标准差。","a":"算术平均=(10-5+20+15+5)/5=9%；样本方差=[(10-9)²+(-5-9)²+(20-9)²+(15-9)²+(5-9)²]/(5-1)=86.5，样本标准差=√86.5≈9.3%。"},{"q":"[第七章 风险与收益] 问题：该分布表明市场具有什么特征？","a":"收益率波动较大，存在一定的极端值，风险较高。"},{"q":"[第七章 风险与收益] 9. 用历史数据估计期望收益率时，最常用的是（ ）\nA. 几何平均 B. 算术平均 C. 中位数 D. 众数","a":"B"},{"q":"[第七章 风险与收益] 10. 样本方差的计算公式中，分母为（ ）\nA. n B. n-1 C. n+1 D. 1","a":"B"},{"q":"[第七章 风险与收益] 11. 若某股票3年收益率为10%、20%、30%，则几何平均收益率为（ ）\nA. 19.7% B. 20% C. 21% D. 22%","a":"A"},{"q":"[第七章 风险与收益] 12. 历史收益率数据越多，样本标准差越接近（ ）\nA. 总体方差 B. 总体标准差 C. 期望收益率 D. 0","a":"B"},{"q":"[第七章 风险与收益] 13. 下列哪项不属于历史收益率的测算步骤（ ）\nA. 收集价格数据 B. 计算各期收益率 C. 估计未来概率分布 D. 计算平均收益率","a":"C"},{"q":"[第七章 风险与收益] 6. 计算年化收益率的方法包括（ ）\nA. 单利法 B. 复利法 C. 算术平均 D. 几何平均","a":"BD"},{"q":"[第七章 风险与收益] 7. 样本标准差的作用包括（ ）\nA. 估计总体风险 B. 比较不同资产的风险 C. 计算夏普比率 D. 衡量收益水平","a":"ABC"},{"q":"[第七章 风险与收益] 8. 历史数据分析的局限性有（ ）\nA. 假设历史会重复 B. 数据可能不完整 C. 无法反映未来新情况 D. 计算复杂","a":"ABC"},{"q":"[第七章 风险与收益] 6. 什么是投资组合的有效边界？","a":"在给定风险下期望收益率最高的投资组合集合，位于标准差-期望收益率平面的上半部分。"},{"q":"[第七章 风险与收益] 7. 协方差与相关系数的关系是什么？","a":"相关系数=协方差/(σ\\_i×σ\\_j)，取值范围[-1,1]，衡量资产收益率的线性相关性。"},{"q":"[第七章 风险与收益] 8. 夏普比率的定义及经济含义是什么？","a":"夏普比率=(E(R\\_p)-R\\_f)/σ\\_p，衡量单位风险的超额收益，用于比较不同投资组合的绩效。"},{"q":"[第七章 风险与收益] 1. 题目：比较投资组合的方差与单个资产方差的区别。","a":"投资组合方差不仅取决于单个资产方差，还取决于资产间的协方差；通过分散化可降低方差，而单个资产方差无法分散。"},{"q":"[第七章 风险与收益] 2. 题目：比较完全正相关与完全负相关的两种资产构成的投资组合风险。","a":"完全正相关时，组合风险=权重加权方差；完全负相关时，可通过调整权重使组合风险为0。"},{"q":"[第七章 风险与收益] 3. 题目：比较有效边界与资本市场线的区别。","a":"有效边界是风险资产的最优组合集合；资本市场线是引入无风险资产后的有效边界，为连接无风险资产与市场组合的直线。"},{"q":"[第七章 风险与收益] 任务：设计一个最优风险投资组合，并计算其夏普比率。","a":"\n权重w\\_A=[(10%-5%)×0.3²-(15%-5%)×0.2×0.3×(-0.5)]/[(10%-5%)×0.3²+(15%-5%)×0.2²-2×(10%-5%)×(15%-5%)×0.2×0.3×(-0.5)]≈0.6，w\\_B=0.4；\n组合E=0.6×10%+0.4×15%=12%，σ=√(0.6²×0.2²+0.4²×0.3²+2×0.6×0.4×(-0.5)×0.2×0.3)=13.42%；\n夏普比率=(12%-5%)/13.42%≈0.52。"},{"q":"[第七章 风险与收益] 任务：设计一个期望收益率为8%的完全投资组合，并计算其标准差。","a":"设风险资产权重为w，则8%=w×10%+(1-w)×3%→w=5/7≈71.4%，标准差=71.4%×20%≈14.28%。"},{"q":"[第七章 风险与收益] 问题：计算组合方差，并说明分散化是否降低了风险。","a":"组合方差=0.5²×0.04+0.5²×0.09+2×0.5×0.5×0.5×√0.04×√0.09=0.0325，单个资产平均方差=(0.04+0.09)/2=0.065，组合方差<平均方差，分散化降低风险。"},{"q":"[第七章 风险与收益] 问题：计算组合方差，并解释为何风险无法降为0。","a":"组合方差=(1/100)×0.04+(99/100)×0.01≈0.0103；风险无法降为0是因为存在系统风险（协方差无法分散）。"},{"q":"[第七章 风险与收益] 14.投资组合的期望收益率等于（ ）\nA. 单个资产期望的加权平均 B. 单个资产方差的加权平均 C. 协方差的加权平均 D. 相关系数的加权平均","a":"A"},{"q":"[第七章 风险与收益] 15.当两种资产相关系数为-1时，投资组合的最小方差（ ）\nA. 等于0 B. 大于0 C. 等于两者方差的加权平均 D. 无法确定","a":"A"},{"q":"[第七章 风险与收益] 16.有效边界上的投资组合具有（ ）\nA. 最低风险 B. 最高收益 C. 给定风险下最高收益 D. 最小方差","a":"C"},{"q":"[第七章 风险与收益] 17.引入无风险资产后，最优投资组合是（ ）\nA. 全局最小方差组合 B. 夏普比率最大的风险组合 C. 最高收益组合 D. 最低风险组合","a":"B"},{"q":"[第七章 风险与收益] 18.投资组合中证券数量增加时，方差趋向于（ ）\nA. 0 B. 平均方差 C. 平均协方差 D. 1","a":"C"},{"q":"[第七章 风险与收益] 19.贝塔值衡量的是（ ）\nA. 单个资产的总风险 B. 系统风险 C. 非系统风险 D. 方差","a":"B"},{"q":"[第七章 风险与收益] 20.某资产贝塔值为1.2，市场组合风险溢价为8%，无风险利率3%，则其必要收益率为（ ）\nA. 12.6% B. 13% C. 14% D. 15%","a":"A"},{"q":"[第七章 风险与收益] 9.影响投资组合方差的因素包括（ ）\nA. 单个资产方差 B. 资产权重 C. 协方差 D. 无风险利率","a":"ABC"},{"q":"[第七章 风险与收益] 10.分散化投资可降低的风险包括（ ）\nA. 公司特有风险 B. 系统风险 C. 非系统风险 D. 市场风险","a":"AC"},{"q":"[第七章 风险与收益] 11.有效投资组合需满足（ ）\nA. 给定风险下最高收益 B. 给定收益下最低风险 C. 最高夏普比率 D. 最低方差","a":"AB"},{"q":"[第七章 风险与收益] 12.夏普比率的分子和分母分别是（ ）\nA. 超额收益 B. 总收益 C. 总风险 D. 系统风险","a":"AC"},{"q":"[第七章 风险与收益] 9.CAPM的核心假设是什么？","a":"投资者同质期望、市场完全竞争、可以无风险利率借贷、投资者仅关注期望收益和方差。"},{"q":"[第七章 风险与收益] 10.市场组合的定义及特征是什么？","a":"市场组合是包含所有风险资产的最优组合，权重为各资产市值占比；其贝塔值为1，是系统风险的衡量基准。"},{"q":"[第七章 风险与收益] 11.证券市场线（SML）与资本市场线（CML）的区别是什么？","a":"SML描述期望收益与贝塔值的关系，适用于所有证券/组合；CML描述期望收益与标准差的关系，仅适用于有效组合。"},{"q":"[第七章 风险与收益] 1. 题目：论述CAPM的推导过程及经济含义。","a":"CAPM基于投资组合理论，假设市场均衡时市场组合为有效组合，推导出E(R\\_i)=R\\_f+β\\_i(E(R\\_m)-R\\_f)；经济含义：单个资产的收益仅由系统风险（贝塔值）决定，非系统风险可分散，不被定价。"},{"q":"[第七章 风险与收益] 2. 题目：论述贝塔值的估计方法及影响因素。","a":"估计方法：用历史收益率对市场收益率回归，斜率即为贝塔值；影响因素：行业特性（周期性）、公司财务杠杆、经营杠杆。"},{"q":"[第七章 风险与收益] 3. 题目：分析CAPM在现实应用中的局限性。","a":"假设不符合现实（同质期望、无交易成本等）、市场组合无法观测、实证检验存在异常（规模效应、价值效应）、忽略非系统风险的影响。"},{"q":"[第七章 风险与收益] 4. 题目：论述证券市场线的应用场景。","a":"用于计算必要收益率（如项目估值、股票定价）、评估资产是否被高估/低估（位于SML上方为低估，下方为高估）。"},{"q":"[第七章 风险与收益] 5. 题目：为何CAPM中只有系统风险被定价？","a":"非系统风险可通过分散化消除，投资者无需为可分散风险获得补偿；系统风险无法分散，投资者承担系统风险应获得相应的风险溢价。"},{"q":"[第七章 风险与收益] 问题：用CAPM计算该股票的必要收益率，并判断股价是否合理。","a":"必要收益率=3%+1.5×(12%-3%)=16.5%；根据戈登模型，理论股价=3×(1+5%)/(16.5%-5%)≈27.39元<50元，股价被高估。"},{"q":"[第七章 风险与收益] 4. 案例：CAPM假设投资者无法以无风险利率借款，对资本市场线有何影响？","a":"此时资本市场线分为两段：无风险资产到切点组合为直线（贷出资金），切点组合以上为曲线（无法借入，风险组合权重≤1）。"},{"q":"[第七章 风险与收益] 1. 题目：综述CAPM的实证检验结果。","a":"早期检验支持CAPM（如Black, Jensen, Scholes, 1972）；后期发现异常（规模效应、价值效应，Fama-French, 1992），认为CAPM需拓展（如三因子模型）。"},{"q":"[第七章 风险与收益] 2. 题目：简述Roll对CAPM的批判内容。","a":"Roll认为CAPM无法被检验，因为市场组合不可观测，实际检验用市场指数代替，可能导致结论偏差。"},{"q":"[第七章 风险与收益] 3. 题目：综述行为金融对CAPM的挑战。","a":"行为金融认为投资者并非完全理性，存在过度自信、羊群效应等，导致资产价格偏离CAPM预测，如动量效应、反转效应。"},{"q":"[第七章 风险与收益] 4. 题目：简述多因子模型（如Fama-French三因子模型）对CAPM的拓展。","a":"三因子模型在CAPM基础上加入规模因子（SMB）和价值因子（HML），解释CAPM无法解释的收益异常，提高定价精度。"},{"q":"[第七章 风险与收益] 5. 题目：综述CAPM在公司金融中的应用。","a":"用于计算股权资本成本（如DCF估值）、项目投资决策（NPV计算）、绩效评估（如詹森阿尔法）、资本结构决策。"},{"q":"[第七章 风险与收益] 2. E(R\\_i)=β\\_i R\\_f+(1-β\\_i)E(R\\_m) D. E(R\\_i)=R\\_f+ρ\\_i(E(R\\_m)-R\\_f)","a":"B"},{"q":"[第七章 风险与收益] 22. 若某资产贝塔值为0，则其期望收益率为（ ）\nA. R\\_f B. E(R\\_m) C. 0 D. 无法确定","a":"A"},{"q":"[第七章 风险与收益] 23. 市场组合的贝塔值为（ ）\nA. 0 B. 1 C. 2 D. 不确定","a":"B"},{"q":"[第七章 风险与收益] 24. 某股票位于SML下方，表明其（ ）\nA. 被高估 B. 被低估 C. 风险过高 D. 收益过低","a":"A"},{"q":"[第七章 风险与收益] 25. CAPM中的风险溢价是指（ ）\nA. E(R\\_i)-R\\_f B. E(R\\_m)-R\\_f C. β\\_i(E(R\\_m)-R\\_f) D. σ\\_i(E(R\\_m)-R\\_f)","a":"B"},{"q":"[第七章 风险与收益] 13. CAPM的假设包括（ ）\nA. 投资者同质期望 B. 无交易成本 C. 市场完全竞争 D. 允许卖空","a":"ABCD"},{"q":"[第七章 风险与收益] 14. 贝塔值的影响因素有（ ）\nA. 行业周期性 B. 财务杠杆 C. 经营杠杆 D. 公司规模","a":"ABC"},{"q":"[第七章 风险与收益] 15. 市场组合的特征包括（ ）\nA. 包含所有风险资产 B. 权重为市值占比 C. 贝塔值为1 D. 位于有效边界","a":"ABCD"},{"q":"[第七章 风险与收益] 16. 下列关于SML的说法正确的有（ ）\nA. 斜率为市场风险溢价 B. 截距为无风险利率 C. 反映收益与贝塔的关系 D. 所有资产均位于SML上","a":"ABCD"},{"q":"[第三章 货币的时间价值] 1.货币时间价值与利率的区别是什么？","a":"货币时间价值是指货币随时间推移的增值属性，是无风险无通胀下的社会平均利润率；利率是货币时间价值的表现形式之一，可能包含风险溢价和通胀补偿。"},{"q":"[第三章 货币的时间价值] 2.单利与复利的核心差异是什么？","a":"单利仅以本金计息，利息不产生新利息；复利以本金和累计利息为基数计息（利滚利）。"},{"q":"[第三章 货币的时间价值] 3.现值与终值的经济含义是什么？","a":"现值是未来现金流折算到当前的价值，反映货币的当前购买力；终值是当前货币在未来某时点的价值，反映增值后的总量。"},{"q":"[第三章 货币的时间价值] 4.时间轴的作用是什么？","a":"时间轴是表示现金流发生时点的工具，用于直观拆解不同时点的现金流入与流出，简化复利和年金计算。"},{"q":"[第三章 货币的时间价值] 5.为什么说“今天的1元钱比明天的1元钱更有价值”？","a":"因为当前货币可用于投资产生回报（机会成本），而未来货币存在不确定性和通胀风险，需通过贴现补偿。"},{"q":"[第三章 货币的时间价值] 1. 以下哪项是货币时间价值的绝对表示方式？（ ）\nA. 利率 B. 利息 C. 现值 D. 终值","a":"B"},{"q":"[第三章 货币的时间价值] 2. 本金1000元，年利率5%，单利计息3年后终值为（ ）\nA. 1150元 B. 1157.63元 C. 1050元 D. 1200元","a":"A"},{"q":"[第三章 货币的时间价值] 3. 现值系数（P/F, 10%, 5）的含义是（ ）\nA. 10%利率下5年后1元的现值 B. 10%利率下5年普通年金的现值\nC. 5%利率下10年后1元的现值 D. 5%利率下10年预付年金的现值","a":"A"},{"q":"[第三章 货币的时间价值] 4. 下列哪项不属于货币时间价值的来源？（ ）\nA. 机会成本 B. 通胀补偿 C. 风险溢价 D. 货币贬值","a":"D"},{"q":"[第三章 货币的时间价值] 5. 若年利率为8%，复利计息，现在存入多少钱才能在3年后获得2000元？（ ）\nA. 1587.66元 B. 1519.27元 C. 1600元 D. 1714.68元","a":"A"},{"q":"[第三章 货币的时间价值] 6. 时间轴中，“0点”代表（ ）\nA. 第1年初 B. 第1年末 C. 当前时点 D. 第n年末","a":"C"},{"q":"[第三章 货币的时间价值] 7. 单利计息方式下，利息的增长特点是（ ）\nA. 线性增长 B. 指数增长 C. 递减增长 D. 无规律增长","a":"A"},{"q":"[第三章 货币的时间价值] 8. 若现值为P，利率为r，期数为n，复利终值的计算公式是（ ）\nA. F=P×(1+r×n) B. F=P×(1+r)^n C. F=P/(1+r)^n D. F=P×r×n","a":"B"},{"q":"[第三章 货币的时间价值] 9. 货币时间价值的本质是（ ）\nA. 货币的天然增值 B. 资金周转使用后的增值额\nC. 银行利息 D. 风险补偿","a":"B"},{"q":"[第三章 货币的时间价值] 10. 下列哪项因素不影响货币时间价值的大小？（ ）\nA. 时间长短 B. 利率高低 C. 货币总量 D. 货币种类","a":"D"},{"q":"[第三章 货币的时间价值] 1.以下关于复利的说法正确的有（ ）\nA.复利是“利滚利” B. 复利终值与计息期数正相关\nC.复利现值与利率负相关 D. 复利计算中，本金是固定的","a":"ABC"},{"q":"[第三章 货币的时间价值] 2.货币时间价值的应用场景包括（ ）\nA. 投资决策 B. 贷款还款计划 C. 债券定价 D. 存货管理","a":"ABC"},{"q":"[第三章 货币的时间价值] 3.现值计算的作用有（ ）\nA.比较不同时点的现金流 B. 评估投资项目可行性\nC.计算贷款还款额 D. 确定债券发行价格","a":"ABD"},{"q":"[第三章 货币的时间价值] 4.单利和复利的共同点是（ ）\nA.都以本金为计息基础 B. 利息与利率正相关\nC.终值都大于现值（利率为正） D. 适用于长期投资计算","a":"ABC"},{"q":"[第三章 货币的时间价值] 5.时间轴绘制需包含的要素有（ ）\nA.时点标记 B. 现金流方向（流入/流出）\nC.利率 D. 计息期数","a":"ABD"},{"q":"[第三章 货币的时间价值] 问题：计算该系列现金流的现值。","a":"使用普通年金现值公式：( PV = 10000 \\times (P/A, 6%, 5) = 10000 \\times 4.2124 = 42124 )元。"},{"q":"[第三章 货币的时间价值] 问题：计算该多重现金流的现值。","a":"( PV = 5000/(1+10%) + 8000/(1+10%)^2 + 8000/(1+10%)^3 + 8000/(1+10%)^4 = 21289.06 )元。"},{"q":"[第三章 货币的时间价值] 问题：计算其现值。","a":"永续年金现值公式：( PV = 1200 / 8% = 15000 )元。"},{"q":"[第三章 货币的时间价值] 1. 预付年金每年年初支付5000元，连续3年，年利率5%，终值为（ ）\nA. 15762.5元 B. 16550.63元 C. 15000元 D. 16288.95元","a":"D\n解析：( FV = 5000 \\times (F/A, 5%, 3) \\times (1+5%) = 5000 \\times 3.1525 \\times 1.05 = 16288.95 )"},{"q":"[第三章 货币的时间价值] 2. 增长年金第1年现金流1000元，年增长率3%，期限5年，贴现率10%，现值为（ ）\nA. 3790.79元 B. 4132.23元 C. 4322.15元 D. 4573.21元","a":"B\n解析：( PV = 1000 / (10%-3%) \\times [1 - (1+3%)^5/(1+10%)^5] = 4132.23 )"},{"q":"[第三章 货币的时间价值] 3. 递延年金从第3年开始，每年年末支付2000元，连续4年，年利率6%，现值为（ ）\nA. 5948.65元 B. 6234.21元 C. 6732.05元 D. 7000元","a":"A\n解析：( PV = 2000 \\times (P/A, 6%, 4) \\times (P/F, 6%, 2) = 2000 \\times 3.4651 \\times 0.8900 = 5948.65 )"},{"q":"[第三章 货币的时间价值] 4. 永续增长年金第1年现金流5000元，增长率2%，贴现率7%，现值为（ ）\nA. 83333.33元 B. 100000元 C. 125000元 D. 50000元","a":"B\n解析：( PV = 5000 / (7%-2%) = 100000 )"},{"q":"[第三章 货币的时间价值] 5. 普通年金现值系数（P/A, 8%, 10）为6.7101，预付年金现值系数为（ ）\nA. 7.2469 B. 6.2064 C. 7.7101 D. 6.7101","a":"A\n解析：预付年金现值系数 = 普通年金现值系数 × (1+8%) = 6.7101 × 1.08 = 7.2469"},{"q":"[第三章 货币的时间价值] 1. 名义年利率12%，分别按半年、季度、月度计息，有效年利率各为多少？","a":"\n半年计息：( EAR = (1+12%/2)^2 - 1 = 12.36% )\n季度计息：( EAR = (1+12%/4)^4 - 1 = 12.55% )\n月度计息：( EAR = (1+12%/12)^{12} - 1 = 12.68% )"},{"q":"[第三章 货币的时间价值] 1. 名义年利率8%，每季度计息一次，期间利率为（ ）\nA. 2% B. 4% C. 8% D. 8.24%","a":"A"},{"q":"[第三章 货币的时间价值] 2. ( EAR = (1 + r)^m - 1 ) D. ( EAR = r \\times m )","a":"A"},{"q":"[第三章 货币的时间价值] 3. 当计息次数趋于无穷大时，有效年利率趋近于（ ）\nA. 名义利率 B. 连续复利 C. 单利利率 D. 零","a":"B"},{"q":"[第三章 货币的时间价值] 4. 银行理财产品宣传“年化收益率5%”，但未说明计息方式，实际收益可能最低的是（ ）\nA. 年复利 B. 半年复利 C. 单利 D. 连续复利","a":"C"},{"q":"[第三章 货币的时间价值] 5. 某贷款名义年利率10%，按月计息，借款人实际承担的有效年利率为（ ）\nA. 10% B. 10.47% C. 10.52% D. 11%","a":"B\n解析：( EAR = (1+10%/12)^{12} - 1 ≈ 10.47% )"},{"q":"[第三章 货币的时间价值] 问题：计算月供金额及总利息。","a":"月供 = 500000 / (P/A, 5%/12, 240) ≈ 3303.35元；总利息 = 3303.35×240 - 500000 = 292804元。"},{"q":"[第三章 货币的时间价值] 问题：选择购买还是租赁？","a":"租赁现值 = 2.5×(P/A, 6%, 5)×(1+6%) = 2.5×4.2124×1.06 ≈ 11.15万元 > 10万元，应购买。"},{"q":"[第三章 货币的时间价值] 3. 案例：信用卡日利率0.05%，年化单利和复利分别为（ ）\nA. 18%，19.72% B. 18.25%，19.93% C. 18%，20% D. 18.25%，20.5%","a":"A\n解析：单利=0.05%×360=18%；复利=(1+0.05%)^360 -1≈19.72%"},{"q":"[第三章 货币的时间价值] 4. 案例：某项目初始投资10万元，每年末现金流3万元，期限5年，贴现率10%，净现值为（ ）\nA. 1.37万元 B. 2.37万元 C. 3.37万元 D. 4.37万元","a":"A\n解析：( NPV = -10 + 3×(P/A, 10%, 5) = -10 + 3×3.7908 = 1.37 )万元"},{"q":"[第三章 货币的时间价值] 问题：从现值角度选择最优方案（贴现率10%）。","a":"\n方案一现值=50万元\n方案二：月供=50万/(P/A,0.5%,60)=9666.45元，现值=9666.45×(P/A,0.5%,60)=50万元（与全款等价）\n方案三现值=12×(P/A,10%,5)×(1+10%)=12×3.7908×1.1=50.86万元\n结论：选择方案一或二（现值最低）。"},{"q":"[第三章 货币的时间价值] 问题：设计两种还款方案（等额本息/等额本金）并比较总利息差异。","a":"\n等额本息：月供=210万×(5.4%/4)/(1-(1+5.4%/4)^-80)×(1+5.4%/4)^(4/12-1)≈14190元，总利息≈14190×240-210万≈130.56万元\n等额本金：首月月供=210万/240 + 210万×5.4%/12≈17850元，总利息≈(210万×5.4%/12)×(240+1)/2≈137.75万元\n结论：等额本息总利息更低。"},{"q":"[第三章 货币的时间价值] 1. 题目：结合《周礼》中“以国服为之息”的记载，分析古代利息与现代货币时间价值的异同。","a":"相同点：均体现资金使用权的补偿；不同点：古代利息多为单利、实物形式，现代包含复利、风险溢价和通胀补偿。"},{"q":"[第三章 货币的时间价值] 2. 题目：用“72法则”解释复利在长期投资中的作用，并举例说明。","a":"72法则估算翻倍时间=72/利率（%）。例：年利率6%，资金12年翻倍（72/6=12），体现复利“利滚利”的长期增值效应。"},{"q":"[第三章 货币的时间价值] 1. 题目：论述货币时间价值理论在企业投资决策中的核心作用。","a":"通过现值/终值计算比较项目现金流，评估可行性；帮助选择最优融资方案（如贷款vs租赁）；量化风险与收益的时间匹配。"},{"q":"[第三章 货币的时间价值] 2. 题目：分析“名义利率陷阱”对消费者借贷决策的影响，并提出规避建议。","a":"影响：高频率计息（如日息）使实际利率远高于名义利率（如信用卡年化18% vs 复利19.7%）；建议：计算EAR后比较，优先选择低计息频率产品。"},{"q":"[第三章 货币的时间价值] 1.题目：比较普通年金与预付年金的现值差异，并说明在租赁决策中为何需用预付年金计算。","a":"预付年金现值=普通年金现值×(1+r)；租赁租金多在期初支付，需用预付年金更准确反映现金流时点价值。"},{"q":"[第三章 货币的时间价值] 2.题目：对比按揭贷款中等额本息与等额本金的适用人群。","a":"等额本息适合收入稳定者（月供固定）；等额本金适合前期收入高、后期收入下降者（总利息低）。"},{"q":"[第三章 货币的时间价值] 6.题目：名义年利率与有效年利率的本质区别是什么？","a":"名义年利率是报价利率，未考虑复利；有效年利率是实际收益利率，包含计息期复利效应。"},{"q":"[第三章 货币的时间价值] 7.题目：永续年金与增长年金的关键差异是什么？","a":"永续年金期限无限且现金流固定；增长年金期限有限且现金流按固定比率增长。"},{"q":"[第三章 货币的时间价值] 11. 连续复利的公式是（ ）\nA. ( EAR = e^r - 1 ) B. ( EAR = (1+r/m)^m -1 ) C. ( EAR = r ) D. ( EAR = r \\times m )","a":"A"},{"q":"[第三章 货币的时间价值] 12.按揭贷款中，等额本金还款的特点是（ ）\nA. 月供固定，前期利息占比高 B. 月供递减，总利息低于等额本息\nC. 月供递增，适合长期投资 D. 月供波动，与市场利率挂钩","a":"B\n多选："},{"q":"[第三章 货币的时间价值] 3. 下列属于货币时间价值应用的有（ ）\nA. 债券定价 B. 养老金规划 C. 存货周转率计算 D. 信用卡罚息计算","a":"ABD"},{"q":"[第三章 货币的时间价值] 1. 题目：根据“单利与复利终值曲线”（图3-2），解释为何长期投资中复利优势显著。","a":"复利曲线随期数呈指数增长，单利为线性增长；10年后100元本金（利率10%）复利终值259元，单利200元，差距随时间扩大。"},{"q":"[第三章 货币的时间价值] 2. 题目：根据“计息次数与EAR关系图”（图3-14），说明为何银行倾向于按日计息。","a":"日计息EAR（12.7475%）接近连续复利极限，高于月计息（12.6825%），可增加储户实际收益吸引力。"},{"q":"[第九章 资本结构理论] 1. 简述股权融资与债务融资的核心区别。","a":"股权融资是公司通过发行股票筹集资金，股东享有剩余收益权和投票权，无需偿还本金；债务融资是通过借款或发行债券，债权人享有固定收益权和优先求偿权，需按期还本付息。"},{"q":"[第九章 资本结构理论] 2. MM定理1（无税）的核心结论及假设条件。","a":"结论：完美资本市场中，公司价值与资本结构无关（(V\\_L = V\\_U)）。假设：证券公允定价、无税及交易成本、投资现金流独立于融资选择。"},{"q":"[第九章 资本结构理论] 1. 完美资本市场中，杠杆公司的价值（ ）全权益公司价值。\nA. 高于 B. 低于 C. 等于 D. 不确定","a":"C"},{"q":"[第九章 资本结构理论] 2. 无税时，杠杆权益的资本成本随负债权益比上升而（ ）\nA. 上升 B. 下降 C. 不变 D. 先升后降","a":"A"},{"q":"[第九章 资本结构理论] 3. 某全权益公司价值5000万元，负债2000万元，无税，根据MM定理，杠杆公司权益价值为（ ）\nA. 3000万元 B. 5000万元 C. 7000万元 D. 2000万元","a":"A"},{"q":"[第九章 资本结构理论] 4. 无税时，公司WACC取决于（ ）\nA. 负债权益比 B. 权益成本 C. 债务成本 D. 资产风险","a":"D"},{"q":"[第九章 资本结构理论] 2. 债权人自行承担财务风险 D. 股东通过股票回购改变资本结构","a":"A"},{"q":"[第九章 资本结构理论] 2. (R\\_E = R\\_D + \\frac{E}{D}(R\\_U - R\\_D)) D. (R\\_E = R\\_U + \\frac{E}{D}(R\\_U - R\\_D))","a":"A"},{"q":"[第九章 资本结构理论] 7. 全权益公司权益成本15%，负债成本8%，负债权益比1:1，无税，则WACC为（ ）\nA. 11.5% B. 15% C. 8% D. 12%","a":"B"},{"q":"[第九章 资本结构理论] 8. 完美资本市场中，公司融资决策与投资者偏好无关的原因是（ ）\nA. 投资者可自制杠杆 B. 无税盾效应 C. 债务成本固定 D. 权益风险不变","a":"A"},{"q":"[第九章 资本结构理论] 1. 完美资本市场的假设包括（ ）\nA. 无交易成本 B. 无税收 C. 信息对称 D. 投资现金流独立于融资","a":"ABCD"},{"q":"[第九章 资本结构理论] 2. 无税时，杠杆对公司的影响有（ ）\nA. 权益风险上升 B. 权益成本上升 C. WACC不变 D. 公司价值不变","a":"ABCD"},{"q":"[第九章 资本结构理论] 2. 无税时杠杆不影响WACC D. 有税时杠杆降低WACC","a":"ABCD"},{"q":"[第九章 资本结构理论] 2. 公司发行债券回购股票 D. 公司增发股票偿还债务","a":"AB"},{"q":"[第九章 资本结构理论] 3. 税盾效应的定义及计算方法。","a":"税盾效应是指利息支出税前抵扣减少税负的效应，税盾额=利息费用×所得税率，现值取决于债务政策（固定债务额用(R\\_D)折现，目标杠杆比用(R\\_U)折现）。"},{"q":"[第九章 资本结构理论] 4. 有税情况下MM定理1与无税时的核心差异。","a":"无税时(V\\_L = V\\_U)；有税时(V\\_L = V\\_U + PV(\\text{税盾}))，杠杆增加公司价值。"},{"q":"[第九章 资本结构理论] 问题：计算年税盾额及税盾现值（假设债务永久）。","a":"年税盾额=5000×6%×25%=75万元；税盾现值=75/6%=1250万元。"},{"q":"[第九章 资本结构理论] 问题：计算杠杆公司价值及WACC。","a":"(V\\_L = 8000 + 4000×25% = 9000)万元；权益价值=9000-4000=5000万元；(R\\_E = R\\_U + \\frac{D}{E}(R\\_U - R\\_D)(1-t))，假设(R\\_U = 10%)，则(R\\_E = 10% + (4000/5000)(10%-5%)(1-25%)=13%)；WACC=(5000/9000)×13% + (4000/9000)×5%×(1-25%)≈8.61%。"},{"q":"[第九章 资本结构理论] 9. 有税时，杠杆公司价值等于全权益公司价值加上（ ）\nA. 债务总额 B. 税盾现值 C. 利息费用 D. 财务困境成本","a":"B"},{"q":"[第九章 资本结构理论] 10. 若公司税率提高，则税盾现值（ ）\nA. 上升 B. 下降 C. 不变 D. 不确定","a":"A"},{"q":"[第九章 资本结构理论] 11. 永久债务税盾现值的公式为（ ）\nA. (D×t) B. (D×R\\_D×t) C. (D×t/R\\_D) D. (D×R\\_D×t/R\\_D)","a":"A"},{"q":"[第九章 资本结构理论] 12. 有税时，WACC随负债权益比上升而（ ）\nA. 上升 B. 下降 C. 不变 D. 先降后升","a":"B"},{"q":"[第九章 资本结构理论] 13. 公司负债1000万元，利率8%，税率25%，则税后债务成本为（ ）\nA. 8% B. 6% C. 2% D. 10%","a":"B"},{"q":"[第九章 资本结构理论] 14. 目标负债权益比下，税盾现金流的贴现率为（ ）\nA. (R\\_D) B. (R\\_E) C. (R\\_U) D. WACC","a":"C"},{"q":"[第九章 资本结构理论] 2. (R\\_E = R\\_D + \\frac{E}{D}(R\\_U - R\\_D)(1-t)) D. (R\\_E = R\\_U + \\frac{E}{D}(R\\_U - R\\_D)(1-t))","a":"B"},{"q":"[第九章 资本结构理论] 5. 税盾现值的影响因素包括（ ）\nA. 债务总额 B. 税率 C. 债务成本 D. 债务期限","a":"ABCD"},{"q":"[第九章 资本结构理论] 6. 有税时，WACC的组成部分包括（ ）\nA. 税后债务成本 B. 权益成本 C. 负债权重 D. 权益权重","a":"ABCD"},{"q":"[第九章 资本结构理论] 7. 下列会增加税盾现值的有（ ）\nA. 提高负债水平 B. 延长债务期限 C. 降低税率 D. 发行永久债券","a":"ABD"},{"q":"[第九章 资本结构理论] 5. 财务困境直接成本与间接成本的区别。","a":"直接成本是破产程序中的法律、会计费用；间接成本是客户流失、供应商收紧信用、资产低价出售等。"},{"q":"[第九章 资本结构理论] 6. 权衡理论的核心公式及含义。","a":"(V\\_L = V\\_U + PV(\\text{税盾}) - PV(\\text{财务困境成本}))；最优资本结构是税盾收益与困境成本权衡的结果。"},{"q":"[第九章 资本结构理论] 问题：分析可能产生的直接与间接成本。","a":"直接成本：律师费、破产申请费；间接成本：客户流失、供应商要求预付款、员工离职、资产低价变卖。"},{"q":"[第九章 资本结构理论] 问题：用权衡理论解释恒大资本结构失败的原因。","a":"过度负债使财务困境成本超过税盾收益，导致公司价值下降。"},{"q":"[第九章 资本结构理论] 问题：指出最优债务水平点及原因。","a":"最优债务水平D\\*处，税盾边际收益等于财务困境边际成本，公司价值最大。"},{"q":"[第九章 资本结构理论] 问题：解释差异原因。","a":"金融行业现金流稳定，财务困境成本低；医疗行业研发风险高，间接成本大，故负债率低。"},{"q":"[第九章 资本结构理论] 16. 下列属于财务困境间接成本的是（ ）\nA. 破产律师费 B. 资产拍卖损失 C. 供应商拒绝赊销 D. 法院诉讼费","a":"C"},{"q":"[第九章 资本结构理论] 17. 权衡理论认为，最优资本结构存在是因为（ ）\nA. 税盾收益递增 B. 困境成本递增 C. 税盾与困境成本边际相等 D. 权益成本最低","a":"C"},{"q":"[第九章 资本结构理论] 18. 公司价值随债务增加先升后降的原因是（ ）\nA. 税盾先增后减 B. 困境成本递增 C. 权益成本先降后升 D. 债务成本递增","a":"B"},{"q":"[第九章 资本结构理论] 19. 小公司直接破产成本占资产比例通常（ ）大公司\nA. 高于 B. 低于 C. 等于 D. 无法比较","a":"A"},{"q":"[第九章 资本结构理论] 20. 下列行业中财务困境间接成本最高的是（ ）\nA. 公用事业 B. 零售业 C. 高科技制造业 D. 金融业","a":"C"},{"q":"[第九章 资本结构理论] 8. 财务困境的直接成本包括（ ）\nA. 法律费用 B. 会计审计费用 C. 资产清算损失 D. 管理层时间损耗","a":"AB"},{"q":"[第九章 资本结构理论] 9. 权衡理论的假设包括（ ）\nA. 存在税盾收益 B. 存在财务困境成本 C. 市场有效 D. 信息对称","a":"AB"},{"q":"[第九章 资本结构理论] 10. 影响财务困境成本的因素有（ ）\nA. 公司规模 B. 资产专用性 C. 行业竞争程度 D. 负债期限","a":"ABC"},{"q":"[第九章 资本结构理论] 7. 代理问题中过度投资与投资不足的区别。","a":"过度投资是股东投资高风险负NPV项目损害债权人利益；投资不足是股东拒绝低风险正NPV项目，因收益归债权人。"},{"q":"[第九章 资本结构理论] 8. 优序融资理论的融资顺序及原因。","a":"顺序：留存收益→债务→股权；原因：信息不对称导致股权融资被低估，成本高。"},{"q":"[第九章 资本结构理论] 1.题目：论述代理成本如何影响资本结构选择。","a":"代理成本包括股东-债权人冲突（过度投资、投资不足）和股东-管理层冲突（在职消费、帝国建造）。债务融资可减少自由现金流，降低管理层代理成本，但增加股东-债权人冲突，需权衡。"},{"q":"[第九章 资本结构理论] 2.题目：分析信息不对称下优序融资理论的现实意义。","a":"解释企业偏好内部融资的现象，股权融资被视为负面信号，导致融资成本上升；对新兴市场企业融资决策有参考价值。"},{"q":"[第九章 资本结构理论] 3.题目：比较权衡理论与优序融资理论的差异。","a":"权衡理论假设存在最优资本结构，优序融资理论无最优结构，融资顺序取决于信息成本；前者考虑税盾与困境成本，后者关注信息不对称。"},{"q":"[第九章 资本结构理论] 4.题目：论述中国上市公司股权融资偏好的原因。","a":"投资者保护弱、股权融资成本低、经理人控制权偏好，与优序融资理论冲突，反映制度性信息不对称。"},{"q":"[第九章 资本结构理论] 5.题目：如何通过资本结构设计缓解股东与债权人的代理冲突？","a":"设置保护性条款（限制分红、抵押资产）、发行可转换债券、引入银行监督。"},{"q":"[第九章 资本结构理论] 1. 题目：比较代理问题中的资产替代与投资不足。","a":"资产替代：高风险项目，股东获利债权人受损；投资不足：放弃低风险项目，股东让渡收益给债权人；均因负债过高，需通过契约设计缓解。"},{"q":"[第九章 资本结构理论] 2. 题目：比较完美市场与信息不对称下的融资决策差异。","a":"完美市场：资本结构无关；信息不对称：融资顺序依赖内部资金，避免股权融资。"},{"q":"[第九章 资本结构理论] 任务：设计融资方案并说明理由（基于优序融资理论）。","a":"优先使用留存收益，其次发行低风险债券，最后考虑股权融资；理由：信息不对称下股权融资成本高，债务融资信号效应较弱。"},{"q":"[第九章 资本结构理论] 任务：设计资本结构方案缓解代理问题。","a":"提高负债比例，增加利息支出减少自由现金流，引入银行监督；同时设置债务契约限制过度投资。"},{"q":"[第九章 资本结构理论] 1. 题目：简述MM定理的演进（无税→有税→权衡理论）。","a":"1958年无税MM定理（无关论）→1963年有税MM定理（税盾增值）→70年代权衡理论（引入财务困境成本）。"},{"q":"[第九章 资本结构理论] 2. 题目：综述中国上市公司资本结构的特点及原因。","a":"特点：资产负债率偏低，偏好股权融资；原因：股权融资成本低、投资者保护不足、信息不对称严重。"},{"q":"[第九章 资本结构理论] 3. 题目：评述代理成本理论对资本结构研究的贡献。","a":"拓展了MM定理的假设，揭示了股东-债权人、股东-管理层冲突对融资决策的影响，为债务契约设计提供理论基础。"},{"q":"[第九章 资本结构理论] 21. 股东通过发行高风险债券投资于赌博项目，属于（ ）\nA. 资产替代 B. 投资不足 C. 逆向选择 D. 道德风险","a":"A"},{"q":"[第九章 资本结构理论] 22. 优序融资理论认为，企业发行股票融资会被市场解读为（ ）\nA. 正面信号 B. 负面信号 C. 中性信号 D. 无关信号","a":"B"},{"q":"[第九章 资本结构理论] 23. 下列可缓解投资不足的措施是（ ）\nA. 发行短期债务 B. 发行可转换债券 C. 增加现金分红 D. 减少抵押资产","a":"B"},{"q":"[第九章 资本结构理论] 2. 股权 < 债务 < 留存收益 D. 留存收益 < 股权 < 债务","a":"A"},{"q":"[第九章 资本结构理论] 2. 债权人监督降低审计成本 D. 信息不对称降低融资成本","a":"A"},{"q":"[第九章 资本结构理论] 11. 股东与管理层的代理冲突表现为（ ）\nA. 在职消费 B. 过度投资 C. 拒绝分红 D. 放弃高风险项目","a":"ABC"},{"q":"[第九章 资本结构理论] 12. 信息不对称的后果包括（ ）\nA. 逆向选择 B. 道德风险 C. 股权融资折价 D. 债务融资溢价","a":"ABC"},{"q":"[第九章 资本结构理论] 13. 支持优序融资理论的证据有（ ）\nA. 企业偏好内部融资 B. 股权发行后股价下跌 C. 高杠杆企业价值更高 D. 债务发行后股价平稳","a":"ABD"},{"q":"[第九章 资本结构理论] 2. 可转换债券缓解资产替代 D. 银行贷款降低信息成本","a":"ABCD"},{"q":"[第九章 资本结构理论] 问题：用代理理论分析股东应如何决策。","a":"应选择分红，避免管理层过度投资（帝国建造），减少代理成本。"},{"q":"[第九章 资本结构理论] 任务：设计融资方案（考虑信息不对称）。","a":"优先选择风险投资（附带控制权），其次发行可转债，最后考虑股权融资；降低信息不对称折价。"},{"q":"[第九章 资本结构理论] 4.题目：简述MM定理对资本结构理论的奠基作用。","a":"开创完美市场分析框架，后续理论（税盾、代理成本、信息不对称）均基于放松MM假设，是资本结构理论的起点。"},{"q":"[第二章 财务报表分析] 1. 简述资产负债表的核心恒等式。","a":"资产=负债+所有者权益"},{"q":"[第二章 财务报表分析] 2. 解释现金流量表中经营活动现金流与投资活动现金流的主要区别。","a":"经营活动现金流反映日常经营的现金收支（如销售收款、采购付款）；投资活动现金流反映长期资产的购建与处置（如购建固定资产、处置股权投资）。"},{"q":"[第二章 财务报表分析] 3. 利润表的编制基础是哪个会计等式？","a":"收入-费用=利润"},{"q":"[第二章 财务报表分析] 4. 简述资产负债表中“核心资产”的构成。","a":"包括经营性流动资产（应收账款、存货等）和生产性长期资产（固定资产、无形资产等）。"},{"q":"[第二章 财务报表分析] 5. 辨析融资性负债与经营性负债的性质差异。","a":"融资性负债是企业为筹集资本形成的债务（如短期借款、应付债券），需支付利息；经营性负债是日常经营中形成的负债（如应付账款、预收账款），通常无需付息。"},{"q":"[第二章 财务报表分析] 6. 为什么资产负债表被称为“时点报表”而利润表是“时期报表”？","a":"资产负债表反映某一特定日期（如年末）的财务状况；利润表反映某一会计期间（如年度）的经营成果。"},{"q":"[第二章 财务报表分析] 7. 现金流量表的直接法与间接法有何核心差异？","a":"直接法列示现金收支的具体项目（如销售收到的现金）；间接法以净利润为起点，调整非现金项目（如折旧）得到经营活动现金流。"},{"q":"[第二章 财务报表分析] 8. 简述“核心负债”的主要内容。","a":"指经营性流动负债，如应付账款、预收账款等与日常经营直接相关的负债。"},{"q":"[第二章 财务报表分析] 9. 解释资产负债表中“流动性分类”的标准。","a":"以一年（或一个运营周期）为界，资产分为流动资产（一年内变现）和非流动资产；负债分为流动负债（一年内偿还）和非流动负债。"},{"q":"[第二章 财务报表分析] 10. 为什么现金流量表中的“现金及现金等价物”包括短期债券投资？","a":"现金等价物需满足期限短（≤3个月）、流动性强、易于转换为已知金额现金、价值变动风险小，短期债券投资符合这些特征。"},{"q":"[第二章 财务报表分析] 4. 资产=负债-所有者权益","a":"B"},{"q":"[第二章 财务报表分析] 4. 现金","a":"C"},{"q":"[第二章 财务报表分析] 4. 营业收入-全部成本费用","a":"B"},{"q":"[第二章 财务报表分析] 4. 收到的税费返还","a":"B"},{"q":"[第二章 财务报表分析] 4. 预收账款","a":"C"},{"q":"[第二章 财务报表分析] 4. 研发活动","a":"D"},{"q":"[第二章 财务报表分析] 4. 利润总额→营业利润→营业收入→净利润","a":"A"},{"q":"[第二章 财务报表分析] 4. 短期借款","a":"C"},{"q":"[第二章 财务报表分析] 4. 存货增加","a":"B"},{"q":"[第二章 财务报表分析] 4. 应收账款","a":"C\n**多选**"},{"q":"[第二章 财务报表分析] 4. 展示资产流动性","a":"ABD"},{"q":"[第二章 财务报表分析] 4. 支付给职工的现金","a":"AB"},{"q":"[第二章 财务报表分析] 4. 财务费用","a":"ABCD"},{"q":"[第二章 财务报表分析] 4. 应交税费","a":"ABD"},{"q":"[第二章 财务报表分析] 4. 收付实现制","a":"AB"},{"q":"[第二章 财务报表分析] 1. 根据某公司简化资产负债表（单位：万元）：流动资产500，非流动资产1500，流动负债300，非流动负债700，所有者权益1000。计算该公司的资产负债率。","a":"资产负债率=（300+700）/（500+1500）=50%"},{"q":"[第二章 财务报表分析] 2. 某公司利润表显示：营业收入2000万元，营业成本1200万元，销售费用300万元，管理费用100万元，财务费用50万元，所得税费用100万元。计算其营业利润。","a":"营业利润=2000-1200-300-100-50=350万元"},{"q":"[第二章 财务报表分析] 3. 现金流量表数据：经营活动现金流净额500万元，投资活动现金流净额-300万元，筹资活动现金流净额-100万元。计算现金及现金等价物净增加额。","a":"500-300-100=100万元"},{"q":"[第二章 财务报表分析] 4. 某公司资产负债表中，存货年初余额100万元，年末余额150万元；利润表中营业成本600万元。计算存货周转天数（按365天计）。","a":"平均存货=（100+150）/2=125万元；存货周转率=600/125=4.8；周转天数=365/4.8≈76天"},{"q":"[第二章 财务报表分析] 5. 根据格力电器2022年数据：流动资产2551.40亿元，流动负债2163.72亿元。计算流动比率并判断短期偿债能力（行业平均1.30）。","a":"流动比率=2551.40/2163.72≈1.18，低于行业平均，短期偿债能力较弱。"},{"q":"[第二章 财务报表分析] 1. 简述流动比率与速动比率的核心差异。","a":"流动比率=流动资产/流动负债；速动比率=（流动资产-存货）/流动负债，速动比率剔除了流动性较差的存货。"},{"q":"[第二章 财务报表分析] 2. 解释资产负债率的经济含义。","a":"反映企业总资产中通过负债筹集的比例，衡量财务风险，比率越高风险越大。"},{"q":"[第二章 财务报表分析] 3. 辨析存货周转率与应收账款周转率的作用。","a":"存货周转率衡量存货变现速度（营业成本/平均存货）；应收账款周转率衡量收款速度（营业收入/平均应收账款）。"},{"q":"[第二章 财务报表分析] 4. ROE与ROA的主要区别是什么？","a":"ROE（净资产收益率）=净利润/平均所有者权益，衡量股东回报；ROA（总资产收益率）=净利润/平均总资产，衡量资产综合利用效率。"},{"q":"[第二章 财务报表分析] 5. 市盈率（P/E）的计算公式及含义。","a":"市盈率=股价/每股收益，反映投资者为获取1元收益支付的价格，衡量股票估值水平。"},{"q":"[第二章 财务报表分析] 6. 利息保障倍数的分子为什么是息税前利润（EBIT）？","a":"EBIT反映支付利息和所得税前的利润，确保利息支付能力不受税收和利息费用本身的影响。"},{"q":"[第二章 财务报表分析] 7. 简述权益乘数的含义及与财务杠杆的关系。","a":"权益乘数=总资产/所有者权益，衡量财务杠杆水平，乘数越大，杠杆越高，财务风险越大。"},{"q":"[第二章 财务报表分析] 8. 为什么总资产周转率下降会导致企业盈利能力减弱？","a":"总资产周转率=营业收入/平均总资产，周转率下降意味着资产利用效率降低，单位资产创造的收入减少，从而降低ROA和ROE。"},{"q":"[第二章 财务报表分析] 9. EV/EBITDA比率相比市盈率的优势是什么？","a":"EV/EBITDA考虑企业总价值（股权+债务-现金）和税息折旧摊销前利润，不受资本结构和税收影响，更适合跨行业比较。"},{"q":"[第二章 财务报表分析] 10. 辨析毛利率与净利润率的差异。","a":"毛利率=（营业收入-营业成本）/营业收入，反映产品盈利空间；净利润率=净利润/营业收入，反映整体盈利效率（扣除所有成本费用后）。"},{"q":"[第二章 财务报表分析] 1. 某公司流动资产200万元，流动负债100万元，存货50万元，则速动比率为？\nA. 2.0\nB. 1.5\nC. 1.0\nD. 0.5","a":"B"},{"q":"[第二章 财务报表分析] 4. 毛利率","a":"B"},{"q":"[第二章 财务报表分析] 4. 净利润","a":"B"},{"q":"[第二章 财务报表分析] 4. 息税前利润/利息费用","a":"C"},{"q":"[第二章 财务报表分析] 5. 某公司股价50元，每股收益5元，则市盈率为？\nA. 5\nB. 10\nC. 15\nD. 20","a":"B"},{"q":"[第二章 财务报表分析] 4. （营业收入-营业成本）/利息费用","a":"A"},{"q":"[第二章 财务报表分析] 7. 总资产周转率的倒数是？\nA. 资本密集率\nB. 权益乘数\nC. 销售净利率\nD. 市盈率","a":"A"},{"q":"[第二章 财务报表分析] 8. 某公司2022年营业收入1000万元，平均存货200万元，存货周转天数为？\nA. 36.5天\nB. 73天\nC. 146天\nD. 182.5天","a":"B"},{"q":"[第二章 财务报表分析] 4. 资产负债率下降","a":"C"},{"q":"[第二章 财务报表分析] 4. 总资产-总负债","a":"A"},{"q":"[第二章 财务报表分析] 11. 某公司流动比率2.0，速动比率1.0，存货50万元，则流动资产为？\nA. 50万元\nB. 100万元\nC. 150万元\nD. 200万元","a":"B"},{"q":"[第二章 财务报表分析] 4. 销售费用增加","a":"C"},{"q":"[第二章 财务报表分析] 13. 权益乘数为3，则资产负债率为？\nA. 33.3%\nB. 50%\nC. 66.7%\nD. 75%","a":"C"},{"q":"[第二章 财务报表分析] 4. 应收账款周转率","a":"C"},{"q":"[第二章 财务报表分析] 3. 5\nD. 10","a":"B\n**多选**"},{"q":"[第二章 财务报表分析] 4. 存货周转率","a":"ABC"},{"q":"[第二章 财务报表分析] 4. 存货管理水平","a":"ABC"},{"q":"[第二章 财务报表分析] 4. 净资产收益率","a":"ABD"},{"q":"[第二章 财务报表分析] 4. 下列关于市盈率的说法正确的有？\nA. 市盈率越高，股票估值越高\nB. 行业不同，市盈率差异较大\nC. 亏损企业市盈率为负，无参考意义\nD. 市盈率=每股收益/股价","a":"ABC"},{"q":"[第二章 财务报表分析] 4. 资产负债率","a":"ABC"},{"q":"[第二章 财务报表分析] 4. 预收账款减少","a":"BCD"},{"q":"[第二章 财务报表分析] 4. 总资产周转率","a":"ABD"},{"q":"[第二章 财务报表分析] 4. 直接反映股东回报","a":"ABC"},{"q":"[第二章 财务报表分析] 4. 财务风险上升","a":"ABCD"},{"q":"[第二章 财务报表分析] 4. 增加负债权益比","a":"ACD"},{"q":"[第二章 财务报表分析] 1. 某公司流动比率为1.5，行业平均为2.0，速动比率为0.8，行业平均为1.2。分析该公司短期偿债能力存在的问题及可能原因。","a":"短期偿债能力弱于行业平均，可能原因：存货占流动资产比例过高（速动比率更低）、应收账款回收缓慢或流动负债增速快于流动资产。"},{"q":"[第二章 财务报表分析] 2. 格力电器2022年ROE为21.94%，美的集团为20.79%，但格力的资产负债率（71.30%）高于美的（64.05%）。解释格力ROE较高的可能原因。","a":"格力可能通过更高的财务杠杆（权益乘数）或更高的净利润率弥补总资产周转率的不足（根据杜邦分析：ROE=净利润率×总资产周转率×权益乘数）。"},{"q":"[第二章 财务报表分析] 3. 某企业存货周转率从5次/年降至3次/年，可能对企业产生哪些影响？","a":"存货积压导致资金占用增加、仓储成本上升、存货跌价风险提高，进而降低营运资金效率和盈利能力。"},{"q":"[第二章 财务报表分析] 4. A公司市盈率为15，B公司为8，均处于同一行业。投资者应如何解读这一差异？","a":"A公司市盈率较高，可能因市场对其增长预期更强；B公司可能被低估或增长前景较弱，需结合行业平均市盈率和公司基本面进一步分析。"},{"q":"[第二章 财务报表分析] 5. 某公司利息保障倍数从10降至3，对债权人意味着什么？","a":"利息支付能力显著减弱，债权人面临无法按期收回利息的风险，可能影响企业再融资能力。"},{"q":"[第二章 财务报表分析] 1. 根据格力电器2022年数据：资产负债率71.30%，利息保障倍数8.73，同行美的集团资产负债率64.05%，利息保障倍数15.78。评价格力的长期偿债能力。","a":"格力资产负债率高于美的，财务风险更高；利息保障倍数低于美的，利息支付能力较弱，长期偿债能力整体弱于美的。"},{"q":"[第二章 财务报表分析] 2. 某公司2022年净利润率10%，总资产周转率0.8，权益乘数2.5，计算ROE并分析其驱动因素。","a":"ROE=10%×0.8×2.5=20%，主要驱动因素为财务杠杆（权益乘数）和净利润率，资产周转效率一般。"},{"q":"[第二章 财务报表分析] 3. 对比格力电器与美的集团2022年营运能力指标（存货周转率：3.45 vs 5.67；总资产周转率：0.56 vs 0.85），分析格力营运能力较弱的可能原因。","a":"格力存货周转慢可能因空调产品季节性库存积压；总资产周转率低可能因非核心资产占比高或产能利用率不足。"},{"q":"[第二章 财务报表分析] 4. 某上市公司市盈率为50，行业平均为30，净利润增长率为10%，行业平均为20%。判断该股票是否被高估，并说明理由。","a":"可能被高估，因市盈率高于行业平均但增长率低于行业，PEG（市盈率/增长率）为5，远高于合理水平（通常PEG≈1）。"},{"q":"[第二章 财务报表分析] 5. 某公司2022年经营活动现金流净额为负，但净利润为正，可能的原因是什么？","a":"可能因应收账款增加、存货积压（权责发生制下确认收入但未收到现金），或非经营性收益（如投资收益）占比过高。"},{"q":"[第二章 财务报表分析] 1. 简述杜邦分析法的核心公式。","a":"ROE=净利润率×总资产周转率×权益乘数"},{"q":"[第二章 财务报表分析] 2. 解释杜邦分析法中“权益乘数”的经济含义。","a":"权益乘数=总资产/所有者权益，反映财务杠杆水平，乘数越大表示负债占比越高，财务风险越大。"},{"q":"[第二章 财务报表分析] 3. 财务报表综合分析与单一比率分析相比，有何优势？","a":"综合分析（如杜邦分析法）能揭示比率间的内在联系，全面评价企业盈利能力、营运能力和财务杠杆的协同效应，避免单一比率的片面性。"},{"q":"[第二章 财务报表分析] 4. 为什么说ROE是杜邦分析法的核心指标？","a":"ROE直接反映股东投资回报，且通过分解为净利润率、总资产周转率和权益乘数，能综合体现经营效率、资产管理和财务政策的影响。"},{"q":"[第二章 财务报表分析] 5. 杜邦分析法的局限性是什么？","a":"基于会计数据可能存在失真（如存货计价、折旧方法选择）；未考虑现金流量和非财务指标；无法反映行业差异和宏观经济影响。"},{"q":"[第二章 财务报表分析] 6. 简述“财务结构比率”与“获利能力比率”在综合分析中的作用。","a":"财务结构比率（如资产负债率）评价偿债能力和财务风险；获利能力比率（如ROE）评价盈利效率，两者结合可全面评估企业财务健康度。"},{"q":"[第二章 财务报表分析] 7. 某公司ROE不变，但净利润率下降，可能的补偿因素是什么？","a":"总资产周转率上升或权益乘数（财务杠杆）提高，通过提高资产利用效率或增加负债来维持ROE。"},{"q":"[第二章 财务报表分析] 8. 如何通过杜邦分析法识别企业的“短板”？","a":"对比各分解指标（净利润率、总资产周转率、权益乘数）与行业平均，若某一指标显著偏低（如总资产周转率低于同行），则为短板。"},{"q":"[第二章 财务报表分析] 9. 权益乘数提高对ROE和财务风险的双重影响是什么？","a":"权益乘数提高会放大ROE（正向杠杆效应），但也增加负债比例，导致利息负担加重和偿债风险上升。"},{"q":"[第二章 财务报表分析] 10. 杜邦分析法在企业不同生命周期（成长期、成熟期）的应用重点有何不同？","a":"成长期关注总资产周转率（扩张效率）和权益乘数（融资策略）；成熟期关注净利润率（成本控制）和ROE稳定性。"},{"q":"[第二章 财务报表分析] 1. 论述杜邦分析法如何帮助管理层优化财务决策。","a":"通过分解ROE，管理层可针对性调整：若净利润率低，优化成本控制或产品定价；若总资产周转率低，改善存货或应收账款管理；若权益乘数低，适度增加负债以提升杠杆效应。"},{"q":"[第二章 财务报表分析] 2. 结合格力电器案例，说明杜邦分析法在企业横向对比中的应用价值。","a":"对比格力与美的的ROE分解指标，可发现格力高权益乘数（财务杠杆）与低总资产周转率的特点，为管理层提供优化资产结构或提升运营效率的方向。"},{"q":"[第二章 财务报表分析] 3. 分析“净利润率下降但ROE上升”的现象，可能隐含哪些财务风险？","a":"可能因过度依赖财务杠杆（权益乘数上升），若未来盈利下滑或利率上升，利息保障倍数可能下降，导致财务困境风险。"},{"q":"[第二章 财务报表分析] 4. 为什么说杜邦分析法是“结果导向”的分析工具？如何弥补这一局限？","a":"杜邦分析法基于历史数据，侧重结果（ROE）而非过程；可结合现金流量分析（如经营活动现金流净额/净利润）和非财务指标（如市场份额）补充评估。"},{"q":"[第二章 财务报表分析] 5. 企业如何平衡杜邦分析法中的“三要素”以实现可持续增长？","a":"需协调净利润率（产品竞争力）、总资产周转率（运营效率）和权益乘数（财务安全），避免单一要素过度优化（如高杠杆）导致风险失控。"},{"q":"[第二章 财务报表分析] 1. 比较杜邦分析法与传统财务比率分析在评价企业盈利能力时的差异。","a":"传统比率分析（如ROA、毛利率）仅反映单一维度；杜邦分析法通过ROE分解，揭示盈利（净利润率）、资产效率（周转率）和杠杆（权益乘数）的综合作用，更系统全面。"},{"q":"[第二章 财务报表分析] 2. 对比高净利润率低周转率与低净利润率高周转率两种企业模式的财务特征（以格力和美的为例）。","a":"格力模式（高净利率、低周转率）依赖产品溢价和财务杠杆；美的模式（低净利率、高周转率）依赖规模效应和资产效率，前者风险更高但盈利空间大，后者更稳健。"},{"q":"[第二章 财务报表分析] 3. 分析不同行业（如制造业vs互联网）杜邦分析法三要素的差异。","a":"制造业可能依赖高资产周转率和适度杠杆；互联网行业通常有高净利润率（低边际成本）和低资产周转率（轻资产模式），权益乘数较低。"},{"q":"[第二章 财务报表分析] 4. 比较ROE与ROA在衡量企业绩效时的适用性。","a":"ROE适用于股东评价投资回报，关注财务杠杆影响；ROA适用于评价整体资产效率，排除杠杆干扰，更适合债权人或管理层评估经营能力。"},{"q":"[第二章 财务报表分析] 5. 杜邦分析法与现金流量折现模型（DCF）在企业估值中的作用有何不同？","a":"杜邦分析法通过ROE趋势预测盈利可持续性，为DCF模型提供假设（如增长率）；DCF直接估算企业内在价值，杜邦分析法是其辅助工具而非替代。"},{"q":"[第二章 财务报表分析] 1. 简述长期财务计划的核心要素。","a":"包括销售预测、预计报表、资产需求、融资需求、调剂变量（如股利或外部融资）、经济假设（利率、税率）。"},{"q":"[第二章 财务报表分析] 2. 解释“外部融资需求（EFN）”的含义及计算公式。","a":"EFN是销售增长时，资产增加额与自然负债增加额、留存收益增加额的差额，公式：EFN=（A/S₀）×ΔS -（L/S₀）×ΔS - PM×S₁×（1-d）"},{"q":"[第二章 财务报表分析] 3. 什么是“销售收入百分比法”？其基本假设是什么？","a":"基于销售收入与资产、负债项目的比例关系预测财务报表，假设资产、自然负债与销售收入成固定比例。"},{"q":"[第二章 财务报表分析] 4. 内部增长率与可持续增长率的区别是什么？","a":"内部增长率是无外部融资时的最大增长率（仅依赖留存收益）；可持续增长率是无外部新股融资且维持负债权益比不变时的最大增长率。"},{"q":"[第二章 财务报表分析] 5. 财务计划模型中的“调剂变量”是什么？举例说明。","a":"用于平衡资产负债表的变量，如外部融资不足时增发股票（权益调剂），或资金过剩时增加股利（负债调剂）。"},{"q":"[第二章 财务报表分析] 6. 可持续增长率的决定因素有哪些？","a":"ROE（净利润率、总资产周转率、权益乘数）和留存比率（1-股利支付率）。"},{"q":"[第二章 财务报表分析] 7. 解释“资本密集率”的含义及与总资产周转率的关系。","a":"资本密集率=总资产/销售收入，是总资产周转率的倒数，反映每元收入所需资产投入，比率越低资产效率越高。"},{"q":"[第二章 财务报表分析] 8. 为什么说销售预测是财务计划的“驱动器”？","a":"销售预测决定资产需求（如存货、固定资产）、负债自然增长（如应付账款）和留存收益（净利润），是其他财务变量预测的基础。"},{"q":"[第二章 财务报表分析] 9. 当企业存在剩余生产能力时，如何影响外部融资需求？","a":"剩余生产能力可减少固定资产投资需求，降低资产增加额，从而减少EFN。"},{"q":"[第二章 财务报表分析] 10. 内部增长率的计算公式是什么？","a":"内部增长率=（ROA×b）/（1-ROA×b），其中ROA=净利润/总资产，b=留存比率。"},{"q":"[第二章 财务报表分析] 4. 存货","a":"C"},{"q":"[第二章 财务报表分析] 4. 降低销售净利率","a":"C"},{"q":"[第二章 财务报表分析] 4. 资产/销售收入","a":"B"},{"q":"[第二章 财务报表分析] 4. 销售增长率","a":"C"},{"q":"[第二章 财务报表分析] 4. 无法确定","a":"B"},{"q":"[第二章 财务报表分析] 4. 股利支付率保持不变","a":"A"},{"q":"[第二章 财务报表分析] 7. 某公司基期销售收入1000万，资产600万，负债300万，净利润50万，股利20万。若销售增长20%，则外部融资需求为？\nA. 24万\nB. 36万\nC. 48万\nD. 60万","a":"A"},{"q":"[第二章 财务报表分析] 4. 留存比率","a":"A\n**多选**"},{"q":"[第二章 财务报表分析] 4. 调剂变量","a":"ABCD"},{"q":"[第二章 财务报表分析] 4. 股利支付率","a":"ABCD"},{"q":"[第二章 财务报表分析] 4. 减少存货","a":"ABC"},{"q":"[第二章 财务报表分析] 4. 无法预测非预期事件","a":"ABCD"},{"q":"[第二章 财务报表分析] 1. 某公司2022年销售收入1000万，资产600万（其中固定资产400万），负债300万，净利润50万，股利20万。2023年计划销售增长30%，但存在20%的剩余生产能力。计算外部融资需求（假设资产销售百分比50%，负债销售百分比30%）。","a":"ΔS=300万，资产增加=50%×300=150万（无需新增固定资产），负债自然增加=30%×300=90万，留存收益增加=1000×1.3×(50/1000)×(1-20/50)=39万，EFN=150-90-39=21万"},{"q":"[第二章 财务报表分析] 2. 某企业内部增长率为5%，但实际销售增长率达8%，分析其可能面临的融资压力及解决措施。","a":"融资压力：内部留存收益无法满足资产增长需求，需外部融资。解决措施：提高留存比率（减少股利）、增加负债（提高权益乘数）、优化资产效率（降低资本密集率）或发行新股。"},{"q":"[第二章 财务报表分析] 3. 若企业销售增长率低于可持续增长率，可能出现什么财务结果？","a":"资金过剩，可能导致现金闲置、投资效率下降或股利支付率提高，需通过增加投资（扩大产能）或回购股票优化资本结构。"},{"q":"[第二章 财务报表分析] 4. 某公司2022年ROE=15%，留存比率=60%，计算可持续增长率。若2023年计划增长10%，是否需要外部融资？","a":"可持续增长率=15%×60%/(1-15%×60%)≈9.89%，实际增长率10%>9.89%，需外部融资。"},{"q":"[第二章 财务报表分析] 5. 销售收入百分比法中，若存货与销售收入的比例从30%降至25%，对外部融资需求有何影响？","a":"存货占比下降→资产销售百分比降低→资产增加额减少→外部融资需求减少。"},{"q":"[第二章 财务报表分析] 1. 设计一个基于销售收入百分比法的财务预测模型，列出核心步骤及关键假设。","a":"步骤：1. 确定基期资产负债表与利润表数据；2. 计算资产、自然负债的销售百分比（如现金/收入=10%）；3. 预测销售收入及增长额；4. 计算资产需求（资产百分比×预测收入）、自然负债增加（负债百分比×增长额）、留存收益增加（预测收入×净利率×留存比率）；5. 计算EFN=资产需求-自然负债增加-留存收益增加；6. 选择调剂变量（如借款或发股）平衡报表。关键假设：资产负债与销售收入成固定比例，净利率、股利支付率不变，无剩余生产能力。"},{"q":"[第二章 财务报表分析] 2. 某公司计划2023年销售增长25%，但希望通过内部融资满足需求。设计两种提高内部增长率的具体措施，并分析风险。","a":"措施1：提高净利润率（如降低成本、提高售价），风险：可能削弱市场竞争力；措施2：降低股利支付率（增加留存收益），风险：可能引发股东不满。"},{"q":"[第二章 财务报表分析] 3. 为一家初创科技公司制定长期财务计划框架，需包含哪些特殊考量因素？","a":"1. 销售预测需考虑技术迭代周期；2. 资产结构以无形资产为主，资本密集率低；3. 融资策略侧重股权融资（降低财务风险）；4. 留存比率需高于成熟企业（优先满足研发投入）；5. 敏感性分析（应对市场不确定性）。"},{"q":"[第二章 财务报表分析] 4. 某企业2022年EFN为正，同时存在大量现金冗余，如何解释这一矛盾？提出优化方案。","a":"矛盾原因：现金冗余可能为受限资金（如专项存款）或非核心资产（如闲置金融资产），无法用于经营。优化方案：剥离非核心资产、将受限资金转为经营资金，或调整财务计划（如降低销售增长率）。"},{"q":"[第二章 财务报表分析] 5. 设计一个Excel财务计划模板的核心模块，列出至少5个关键输入项和3个输出项。","a":"输入项：基期销售收入、销售增长率、资产销售百分比、负债销售百分比、净利润率、股利支付率；输出项：外部融资需求、预测资产负债表、可持续增长率。"},{"q":"[第二章 财务报表分析] 1. 比较销售收入百分比法与回归分析法在财务预测中的适用性。","a":"销售收入百分比法适用于短期预测、数据有限或业务稳定的企业，优点是简单直观；回归分析法适用于长期预测、变量间存在非线性关系的场景，优点是精度更高，但需大量历史数据且模型复杂。"},{"q":"[第二章 财务报表分析] 2. 评述“可持续增长率”在企业战略规划中的作用与局限。","a":"作用：帮助企业平衡增长与财务风险，避免过度扩张；局限：基于历史财务数据，未考虑市场机会（如并购）或外部环境（如利率变动），可能限制增长潜力。"},{"q":"[第二章 财务报表分析] 3. 分析MM理论与可持续增长率理论在融资决策中的联系。","a":"MM理论（无税）认为资本结构不影响价值，而可持续增长率强调负债权益比的稳定性；两者均关注融资效率，但可持续增长率更侧重实务中的增长约束，MM理论为其提供理论基础（如杠杆对ROE的影响）。"},{"q":"[第二章 财务报表分析] 4. 比较内部增长率与可持续增长率在中小企业融资决策中的应用。","a":"中小企业因融资渠道有限，内部增长率更现实（依赖留存收益）；可持续增长率需平衡负债风险，适用于有一定偿债能力的企业，两者共同为融资规模提供上限参考。"},{"q":"[第二章 财务报表分析] 5. 讨论财务计划模型中“经济假设”（如利率、税率）变动对预测结果的敏感性。","a":"利率上升→债务融资成本增加→EFN上升；税率下降→净利润率提高→留存收益增加→EFN下降。敏感性分析需量化关键假设变动对EFN的影响幅度，帮助管理层制定应对预案。"},{"q":"[第二章 财务报表分析] 1. 论述长期财务计划与企业战略的关系。","a":"长期财务计划是战略落地的工具，需匹配战略目标（如扩张型战略需高增长财务支持）；战略决定财务政策（如研发投入影响资产结构），财务计划通过资源配置（如资本预算）保障战略实施，两者动态平衡以实现可持续增长。"},{"q":"[第二章 财务报表分析] 2. 分析“销售预测偏差”对财务计划的影响及应对措施。","a":"偏差可能导致资产闲置（预测过高）或资金链断裂（预测过低）。应对措施：采用情景分析法（乐观/悲观/基准预测）、建立滚动预算（动态调整）、设置融资缓冲（如备用信贷额度）。"},{"q":"[第二章 财务报表分析] 3. 为什么说“可持续增长率”是衡量企业健康增长的核心指标？","a":"可持续增长率综合反映经营效率（净利润率、资产周转率）和财务政策（杠杆、股利），避免过度依赖外部融资或牺牲长期盈利，确保增长与财务风险匹配，是平衡“增长-盈利-风险”的量化工具。"},{"q":"[第二章 财务报表分析] 4. 论述销售收入百分比法在互联网企业财务预测中的局限性及改进建议。","a":"局限性：互联网企业轻资产（低资本密集率）、高增长（非线性关系）、盈利模式不稳定（如前期亏损），固定比例假设失效。改进建议：分阶段调整销售百分比（成长期/成熟期）、引入用户数等非财务驱动变量、结合DCF模型动态预测。"},{"q":"[第二章 财务报表分析] 5. 如何通过财务计划优化企业的资本结构？","a":"通过可持续增长率与实际增长率的差异调整负债权益比：若实际增长高于可持续增长，可适度增加负债（提高权益乘数）；若存在资金冗余，可回购股票或偿还债务，使资本结构与增长需求匹配，降低加权平均资本成本。"},{"q":"[第五章 识别和估计项目现金流] 1. 实际现金流原则的核心内容是什么？","a":"现金流需按实际发生时间（收付实现制）和未来预期价格/成本（名义现金流）计量，若用实际现金流则需匹配实际利率。"},{"q":"[第五章 识别和估计项目现金流] 2. 相关/不相关原则中，“相关现金流”的定义是什么？","a":"指因投资决策导致公司未来现金状况变化的增量现金流（有项目与无项目的现金流差额）。"},{"q":"[第五章 识别和估计项目现金流] 1. 下列哪项符合实际现金流原则？（ ）\nA. 用历史成本计算设备购置支出\nB. 用当前价格预测未来销售收入\nC. 名义现金流匹配实际利率\nD. 税后利润直接作为现金流","a":"B"},{"q":"[第五章 识别和估计项目现金流] 2. 某项目年销售收入100万元，若不投资该项目可出租厂房获租金20万元，则项目相关现金流应（ ）\nA. 加20万元 B. 减20万元 C. 不加不减 D. 加100万元","a":"B"},{"q":"[第五章 识别和估计项目现金流] 3. 通货膨胀下，若项目现金流未考虑通胀，则资本成本应（ ）\nA. 包含通胀 B. 剔除通胀 C. 用名义利率 D. 用LIBOR","a":"B"},{"q":"[第五章 识别和估计项目现金流] 1. 实际现金流原则的要求包括（ ）\nA. 收付实现制计量 B. 未来价格预测 C. 名义/实际现金流与利率匹配 D. 会计利润替代现金流","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 2. 新产品导致的老产品销售额下降 D. 项目借款利息支出","a":"AC"},{"q":"[第五章 识别和估计项目现金流] 3. 沉没成本为何不影响投资决策？","a":"沉没成本是已支付且无法收回的成本，与项目是否采纳无关，应排除在增量现金流外。"},{"q":"[第五章 识别和估计项目现金流] 4. 机会成本的经济含义是什么？","a":"资源因用于项目而丧失的其他潜在收益，虽无实际现金流动，但属于相关成本。"},{"q":"[第五章 识别和估计项目现金流] 5. 侵蚀成本与不可避免竞争损失的区别是什么？","a":"侵蚀成本是新项目导致的原有项目现金流减少（相关成本）；不可避免竞争损失是无论是否投资都会发生的现金流减少（不相关成本）。"},{"q":"[第五章 识别和估计项目现金流] 6. 已分配成本为何属于不相关成本？","a":"已分配成本是项目分摊的固定成本（如总部管理费），非项目新增成本，与决策无关。"},{"q":"[第五章 识别和估计项目现金流] 7. 为何筹资成本不应计入项目现金流？","a":"筹资成本（利息）已体现在资本成本（贴现率）中，若从现金流中扣除会导致双重计算。"},{"q":"[第五章 识别和估计项目现金流] 问题：该咨询费是否为相关现金流？为什么？","a":"否；属于沉没成本，已支付且与决策无关。"},{"q":"[第五章 识别和估计项目现金流] 问题：设备价值是否为相关现金流？如何处理？","a":"是；属于机会成本，应作为项目初始现金流出10万元。"},{"q":"[第五章 识别和估计项目现金流] 问题：相关侵蚀成本是多少？","a":"5万元（20万-15万，仅项目导致的额外损失）。"},{"q":"[第五章 识别和估计项目现金流] 2. 设备安装调试费 D. 原材料采购预付款","a":"A"},{"q":"[第五章 识别和估计项目现金流] 5. 公司办公楼部分空间用于新项目，该空间若出租年收益5万元，则项目现金流应（ ）\nA. 加5万元 B. 减5万元 C. 不加不减 D. 加折旧","a":"B"},{"q":"[第五章 识别和估计项目现金流] 6. 新项目导致老产品销售额下降10万元，若老产品市场份额原本就会因竞争下降6万元，则相关侵蚀成本为（ ）\nA. 16万元 B. 10万元 C. 6万元 D. 4万元","a":"D"},{"q":"[第五章 识别和估计项目现金流] 7. 下列不应计入项目现金流的是（ ）\nA. 新增原材料采购支出 B. 项目分摊的总部管理费\nC. 设备残值变现收入 D. 应收账款增加额","a":"B"},{"q":"[第五章 识别和估计项目现金流] 2. 体现在贴现率中 D. 作为沉没成本","a":"C"},{"q":"[第五章 识别和估计项目现金流] 2. 新产品导致的老产品侵蚀成本 D. 已支付的专利使用费","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 4. 关于机会成本，下列说法正确的有（ ）\nA. 是资源的潜在收益损失 B. 需计入项目现金流\nC. 与现金流动无关 D. 如闲置设备的出租收益","a":"ABD"},{"q":"[第五章 识别和估计项目现金流] 2. 利息税盾单独计算 D. 与沉没成本合并处理","a":"BC"},{"q":"[第五章 识别和估计项目现金流] 2. 如总部管理费 D. 应计入现金流","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 2. 不可避免的竞争损失 D. 需扣除正常市场萎缩部分","a":"ABD"},{"q":"[第五章 识别和估计项目现金流] 8.项目自由现金流（FCF）的计算公式是什么？","a":"FCF=EBIT×(1-税率)+折旧-净营运资本变动-资本性支出+残值变现收入。"},{"q":"[第五章 识别和估计项目现金流] 问题：计算第1年的FCF。","a":"50×(1-25%)+20-(-10)=50×0.75+20+10=37.5+30=67.5万元。"},{"q":"[第五章 识别和估计项目现金流] 问题：第2年净营运资本变动对FCF的影响是？","a":"+30万元（净营运资本减少视为现金流入）。"},{"q":"[第五章 识别和估计项目现金流] 问题：计算第1年FCF。","a":"EBIT×(1-税率)=200×0.75=150万元；折旧=500/5=100万元；FCF=150+100-50=200万元。"},{"q":"[第五章 识别和估计项目现金流] 问题：残值变现对FCF的贡献是多少？","a":"10-(10-5)×25%=10-1.25=8.75万元。"},{"q":"[第五章 识别和估计项目现金流] 任务：设计完整的FCF计算表（第0-3年）。","a":"\n| 年份 | EBIT×(1-税) | 折旧 | 净营运资本变动 | 资本性支出 | 残值 | FCF |\n|------|-------------|------|----------------|------------|------|-----------|\n| 0 | - | - | 50 | 300 | - | -350 |\n| 1 | 75 | 100 | 20 | - | - | 75+100-20=155 |\n| 2 | 112.5 | 100 | -10 | - | - | 112.5+100+10=222.5 |\n| 3 | 150 | 100 | -60 | - | 0 | 150+100+60=310 |"},{"q":"[第五章 识别和估计项目现金流] 任务：计算残值变现对FCF的影响。","a":"50-(50-30)×20%=50-4=46万元（计入第5年FCF）。"},{"q":"[第五章 识别和估计项目现金流] 9. 自由现金流公式中，“净营运资本变动”是指（ ）\nA. 期末营运资本 B. 期初营运资本 C. 期末-期初营运资本 D. 期初-期末营运资本","a":"C"},{"q":"[第五章 识别和估计项目现金流] 10. 项目终结时，净营运资本变动通常为（ ）\nA. 正数 B. 负数 C. 零 D. 等于初始营运资本","a":"C"},{"q":"[第五章 识别和估计项目现金流] 11. 下列哪项不影响项目FCF？（ ）\nA. 利息支出 B. 折旧 C. 应收账款增加 D. 设备购置款","a":"A"},{"q":"[第五章 识别和估计项目现金流] 12. 某项目第3年EBIT 100万元，税率25%，折旧30万元，净营运资本减少20万元，则FCF为（ ）\nA. 100×0.75+30-20=85 B. 100+30-20=110\nC. 100×0.75+30+20=125 D. 100×0.75-30-20=25","a":"C"},{"q":"[第五章 识别和估计项目现金流] 13. 资本性支出在FCF公式中应（ ）\nA. 加回 B. 扣除 C. 乘以税率 D. 忽略","a":"B"},{"q":"[第五章 识别和估计项目现金流] 8. 自由现金流的组成部分包括（ ）\nA. 税后EBIT B. 折旧 C. 净营运资本变动 D. 利息支出","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 9. 净营运资本变动的计算涉及（ ）\nA. 应收账款 B. 应付账款 C. 存货 D. 固定资产","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 10. 项目终结时的现金流包括（ ）\nA. 残值变现收入 B. 净营运资本收回 C. 最后一年EBIT D. 累计折旧","a":"AB"},{"q":"[第五章 识别和估计项目现金流] 9. 敏感性分析与情景分析的核心区别是什么？","a":"敏感性分析仅变动单个变量，情景分析同时变动多个变量（如悲观/乐观情景）。"},{"q":"[第五章 识别和估计项目现金流] 10. 实物期权的经济含义是什么？","a":"项目决策者在未来根据实际情况调整策略的权利（如扩张、放弃），可提升项目价值。"},{"q":"[第五章 识别和估计项目现金流] 问题：计算NPV为0时的临界单价。","a":"设临界单价为x，(x-35)/(0-20)=(35-30)/(20-(-50)) → (x-35)/(-20)=5/70 → x=35-20×5/70≈35-1.43=33.57元。"},{"q":"[第五章 识别和估计项目现金流] 问题：计算期望NPV。","a":"-100×20%+200×60%+500×20%=-20+120+100=200万元。"},{"q":"[第五章 识别和估计项目现金流] 问题：该结果说明什么？","a":"项目在统计意义上大概率可接受，风险较低。"},{"q":"[第五章 识别和估计项目现金流] 问题：该项目对单价的敏感程度如何？应采取什么措施？","a":"敏感程度高（单价小幅下降即导致NPV为负）；措施：锁定原材料成本、签订长期销售合同。"},{"q":"[第五章 识别和估计项目现金流] 问题：放弃期权的价值是多少？","a":"30-(-50)=80万元。"},{"q":"[第五章 识别和估计项目现金流] 问题：不考虑实物期权时是否投资？若失败时可放弃（NPV=-100万元），是否投资？","a":"不考虑期权：0.5×500+0.5×(-300)=100万元>0，投资；考虑放弃期权：0.5×500+0.5×(-100)=200万元>0，投资。"},{"q":"[第五章 识别和估计项目现金流] 1. 题目：比较盈亏平衡分析与敏感性分析的应用场景。","a":"盈亏平衡分析用于确定单一变量临界值（如NPV=0时的销量）；敏感性分析用于评估变量变动对NPV的影响程度。"},{"q":"[第五章 识别和估计项目现金流] 2. 题目：比较情景分析与蒙特卡洛模拟法的优缺点。","a":"情景分析简单直观但变量组合有限；蒙特卡洛模拟考虑变量分布和协同效应，更精确但计算复杂。"},{"q":"[第五章 识别和估计项目现金流] 3. 题目：会计盈亏平衡与财务盈亏平衡的区别是什么？","a":"会计盈亏平衡基于EBIT=0，财务盈亏平衡基于NPV=0；后者临界值更高。"},{"q":"[第五章 识别和估计项目现金流] 4. 题目：敏感性分析与实物期权的共同点是什么？","a":"均用于应对不确定性，提升决策稳健性。"},{"q":"[第五章 识别和估计项目现金流] 5. 题目：比较净现值法与决策树法在项目评估中的差异。","a":"净现值法假设策略固定，决策树法纳入未来灵活调整（实物期权），更贴合实际决策。"},{"q":"[第五章 识别和估计项目现金流] 任务：列出情景分析的关键变量及步骤。","a":"步骤：①确定关键变量（单价、单位成本）；②设定情景参数（悲观/乐观变动幅度）；③计算各情景NPV；④比较结果。"},{"q":"[第五章 识别和估计项目现金流] 任务：用决策树法计算考虑扩张期权后的NPV。","a":"第2年期望NPV=0.6×500+0.4×(-100)=300-40=260万元；当前NPV=(-100)+260/(1+资本成本)（假设资本成本10%）= -100+236.36=136.36万元>0，投资。"},{"q":"[第五章 识别和估计项目现金流] 任务：设计蒙特卡洛模拟的基本步骤。","a":"步骤：①设定增长率分布（N(5%,1%)）；②随机抽样1000次增长率；③计算每次抽样的NPV；④统计NPV分布及正概率。"},{"q":"[第五章 识别和估计项目现金流] 1.题目：简述蒙特卡洛模拟法在项目风险评估中的优势。","a":"可处理多变量协同变动，生成NPV概率分布，克服敏感性/情景分析的主观性。"},{"q":"[第五章 识别和估计项目现金流] 2.题目：根据教材“实物期权”拓展阅读，说明放弃期权的价值来源。","a":"放弃期权允许项目在不利时终止，减少损失，相当于购买了“下行风险保险”。"},{"q":"[第五章 识别和估计项目现金流] 3.题目：综述敏感性分析的局限性。","a":"仅单变量变动，忽略变量相关性；未给出变量概率分布。"},{"q":"[第五章 识别和估计项目现金流] 4.题目：简述情景分析在战略决策中的应用。","a":"通过构建多情景（如技术变革、政策调整），评估项目抗风险能力，辅助长期战略制定。"},{"q":"[第五章 识别和估计项目现金流] 5.题目：根据教材案例，说明实物期权如何改变传统NPV决策。","a":"传统NPV可能低估项目价值，实物期权（如扩张、延期）可将负NPV转为正NPV，更符合实际决策灵活性。"},{"q":"[第五章 识别和估计项目现金流] 1.题目：论述实际现金流原则对项目估值准确性的影响。","a":"实际现金流原则要求按收付实现制和未来价格计量，避免权责发生制和历史成本导致的现金流扭曲，确保NPV/IRR计算准确。"},{"q":"[第五章 识别和估计项目现金流] 2.题目：论述相关成本识别中常见的陷阱及规避方法。","a":"陷阱：混淆沉没成本与机会成本、忽视侵蚀成本、误计已分配成本；规避方法：严格应用相关/不相关原则，增量现金流思维。"},{"q":"[第五章 识别和估计项目现金流] 3.题目：论述自由现金流计算中“折旧加回”的原因。","a":"折旧是非现金费用，已从EBIT中扣除，但未实际支付现金，故需加回以还原真实现金流。"},{"q":"[第五章 识别和估计项目现金流] 4.题目：论述实物期权在高不确定性项目中的应用价值。","a":"高不确定性下，实物期权（如等待、放弃）可降低风险，捕捉潜在机会，显著提升项目价值评估的合理性。"},{"q":"[第五章 识别和估计项目现金流] 14.会计盈亏平衡点的条件是（ ）\nA. NPV=0 B. EBIT=0 C. 累计现金流=0 D. 净利润=0","a":"B"},{"q":"[第五章 识别和估计项目现金流] 15.敏感性分析中，若NPV对某变量变动反应剧烈，则该变量（ ）\nA. 风险低 B. 敏感性高 C. 与NPV无关 D. 为固定成本","a":"B"},{"q":"[第五章 识别和估计项目现金流] 16.情景分析通常设定的情景不包括（ ）\nA. 正常情景 B. 乐观情景 C. 随机情景 D. 悲观情景","a":"C"},{"q":"[第五章 识别和估计项目现金流] 17.蒙特卡洛模拟的核心步骤是（ ）\nA. 设定变量分布 B. 计算单一NPV C. 忽略变量相关性 D. 仅考虑悲观情景","a":"A"},{"q":"[第五章 识别和估计项目现金流] 18.下列属于实物期权的是（ ）\nA. 项目初始投资 B. 固定折旧政策 C. 扩张期权 D. 沉没成本","a":"C"},{"q":"[第五章 识别和估计项目现金流] 19.财务盈亏平衡点的临界值通常（ ）会计盈亏平衡点。\nA. 高于 B. 低于 C. 等于 D. 无关","a":"A"},{"q":"[第五章 识别和估计项目现金流] 20.敏感性分析的缺点是（ ）\nA. 无法处理多变量变动 B. 计算复杂 C. 忽略不确定性 D. 结果不直观","a":"A"},{"q":"[第五章 识别和估计项目现金流] 21.情景分析中，悲观情景的NPV通常（ ）正常情景。\nA. 高于 B. 低于 C. 等于 D. 无法比较","a":"B"},{"q":"[第五章 识别和估计项目现金流] 22.蒙特卡洛模拟中，变量分布的设定依据是（ ）\nA. 历史数据 B. 主观假设 C. 会计报表 D. 沉没成本","a":"A"},{"q":"[第五章 识别和估计项目现金流] 23.放弃期权的价值等于（ ）\nA. 项目继续价值 B. 项目终止价值 C. 继续价值-终止价值 D. max(终止价值, 继续价值)","a":"D"},{"q":"[第五章 识别和估计项目现金流] 24.某项目盈亏平衡分析显示，销量需达到1000件，实际预测销量1200件，则项目（ ）\nA. 安全边际200件 B. NPV=0 C. 必然盈利 D. 会计利润为0","a":"A"},{"q":"[第五章 识别和估计项目现金流] 25.敏感性分析中，若NPV对价格变动的斜率为正，则（ ）\nA. 价格上升NPV下降 B. 价格上升NPV上升 C. 价格与NPV无关 D. 价格变动幅度为0","a":"B"},{"q":"[第五章 识别和估计项目现金流] 26.情景分析与敏感性分析的共同点是（ ）\nA. 均变动单一变量 B. 均用于不确定性分析 C. 均生成概率分布 D. 均忽略变量相关性","a":"B"},{"q":"[第五章 识别和估计项目现金流] 27.实物期权定价的核心是（ ）\nA. 现金流贴现 B. 期权执行价格 C. 不确定性价值 D. 沉没成本回收","a":"C"},{"q":"[第五章 识别和估计项目现金流] 28.蒙特卡洛模拟的结果通常以（ ）呈现\nA. NPV均值 B. 临界变量值 C. NPV概率分布 D. 单一情景NPV","a":"C"},{"q":"[第五章 识别和估计项目现金流] 11. 盈亏平衡分析的类型包括（ ）\nA. 会计盈亏平衡 B. 财务盈亏平衡 C. 敏感性盈亏平衡 D. 情景盈亏平衡","a":"AB"},{"q":"[第五章 识别和估计项目现金流] 12. 敏感性分析的步骤包括（ ）\nA. 选择关键变量 B. 设定变动范围 C. 计算NPV变动 D. 生成概率分布","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 13. 情景分析的应用场景包括（ ）\nA. 市场需求波动 B. 政策变化 C. 单一变量测试 D. 竞争格局变化","a":"ABD"},{"q":"[第五章 识别和估计项目现金流] 14. 蒙特卡洛模拟的优点有（ ）\nA. 处理多变量协同变动 B. 生成统计分布 C. 计算简单 D. 无需历史数据","a":"AB"},{"q":"[第五章 识别和估计项目现金流] 15. 实物期权的类型包括（ ）\nA. 扩张期权 B. 放弃期权 C. 等待期权 D. 沉没期权","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 2. 前者临界值更高 D. 后者更保守","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 17. 敏感性分析中，关键变量通常包括（ ）\nA. 销量 B. 价格 C. 固定成本 D. 沉没成本","a":"ABC"},{"q":"[第五章 识别和估计项目现金流] 18. 情景分析中，变量变动幅度的设定依据是（ ）\nA. 历史波动 B. 专家判断 C. 会计政策 D. 资本成本","a":"AB"},{"q":"[第五章 识别和估计项目现金流] 19. 蒙特卡洛模拟中，参数分布的设定方法有（ ）\nA. 正态分布 B. 均匀分布 C. 历史数据拟合 D. 主观设定","a":"ABCD"},{"q":"[第五章 识别和估计项目现金流] 20. 决策树法的构成要素包括（ ）\nA. 决策节点 B. 机会节点 C. 概率分支 D. NPV结果","a":"ABCD"},{"q":"[第八章 资本成本估计] 1. 什么是可比公司？选择可比公司时需考虑哪些核心标准？","a":"可比公司是与目标项目风险水平类似的单一经营企业，核心标准包括：业务相似度（同一行业/产品）、风险水平（经营风险、财务风险）、市场环境（地域、监管）。"},{"q":"[第八章 资本成本估计] 2. 简述可比公司选择中“严格筛选”与“数量权衡”的矛盾及解决思路。","a":"严格筛选会减少可比公司数量，可能导致参数误差；放宽标准会降低相似度。解决思路：优先选择业务高度相似的公司，若数量不足，可通过行业平均或调整财务指标（如杠杆、税率）抵消误差。"},{"q":"[第八章 资本成本估计] 1.选择可比公司时，最不重要的标准是（ ）\nA. 行业归属 B. 资产规模 C. 风险水平 D. 财务杠杆","a":"B"},{"q":"[第八章 资本成本估计] 2.若目标项目为新能源汽车研发，下列最适合作为可比公司的是（ ）\nA. 传统燃油车企 B. 新能源电池制造商 C. 纯电动汽车生产商 D. 汽车零部件供应商","a":"C"},{"q":"[第八章 资本成本估计] 3.可比公司数量过少可能导致的问题是（ ）\nA. 无法计算平均β值 B. 参数估计误差增大 C. 行业风险被低估 D. 财务杠杆无法调整","a":"B"},{"q":"[第八章 资本成本估计] 1.筛选可比公司时需排除的情形包括（ ）\nA. 业务多元化企业 B. 近期重大重组企业 C. 同一行业龙头企业 D. 财务数据异常企业","a":"ABD"},{"q":"[第八章 资本成本估计] 2.可比公司的“风险相似性”体现在（ ）\nA. 经营风险（如市场需求波动） B. 财务风险（如负债权益比） C. 规模风险（如市值） D. 地域风险（如国内外市场）","a":"AB"},{"q":"[第八章 资本成本估计] 3. 简述债券到期收益率（YTM）作为债务成本的理论依据。","a":"YTM是投资者持有债券至到期的年化收益率，反映当前市场对债券风险的定价，因此是公司发行新债的边际成本。"},{"q":"[第八章 资本成本估计] 4. 为什么债务成本需用税后值调整？公式是什么？","a":"利息支出可税前抵扣，产生税盾效应，降低实际成本。税后债务成本=税前债务成本×(1-所得税率)。"},{"q":"[第八章 资本成本估计] 问题：计算税前债务成本和税后债务成本。","a":"税前债务成本（YTM）通过1050=50/(1+r)+50/(1+r)²+...+1050/(1+r)⁵，解得r≈3.85%；税后债务成本=3.85%×(1-25%)≈2.89%。"},{"q":"[第八章 资本成本估计] 问题：计算税后债务成本。","a":"税前债务成本=3%+1.5%=4.5%；税后债务成本=4.5%×(1-25%)=3.375%。"},{"q":"[第八章 资本成本估计] 4. 若公司债券市价低于面值，则其到期收益率（ ）票面利率\nA. 高于 B. 低于 C. 等于 D. 无关","a":"A"},{"q":"[第八章 资本成本估计] 5. 下列不属于债务成本估计方法的是（ ）\nA. 到期收益率法 B. 可比公司法 C. 股利增长模型 D. 风险调整法（无风险利率+信用溢价）","a":"C"},{"q":"[第八章 资本成本估计] 6. 公司所得税率提高，会导致税后债务成本（ ）\nA. 上升 B. 下降 C. 不变 D. 无法确定","a":"B"},{"q":"[第八章 资本成本估计] 7. 某公司债券面值100元，票面利率8%，期限3年，市价95元，其税前债务成本约为（ ）\nA. 6.8% B. 8% C. 9.9% D. 10.5%","a":"C"},{"q":"[第八章 资本成本估计] 8. 信用风险溢价的大小取决于（ ）\nA. 公司规模 B. 债券期限 C. 信用评级 D. 市场利率","a":"C"},{"q":"[第八章 资本成本估计] 3. 计算税后债务成本时，需考虑的因素有（ ）\nA. 税前债务成本 B. 所得税率 C. 债券面值 D. 市场利率","a":"AB"},{"q":"[第八章 资本成本估计] 4. 到期收益率法适用于（ ）\nA. 上市交易的债券 B. 银行贷款 C. 非上市债券 D. 信用债券","a":"AC"},{"q":"[第八章 资本成本估计] 5. 风险调整法估计债务成本的步骤包括（ ）\nA. 选择同期限国债收益率作为无风险利率 B. 确定公司信用评级对应的信用溢价 C. 加总无风险利率和信用溢价 D. 乘以（1-所得税率）","a":"ABCD"},{"q":"[第八章 资本成本估计] 5.简述股利贴现模型（DDM）估计权益成本的局限性。","a":"需假设股利永续增长，不适用于不分红或高增长公司；对增长率g敏感，估计误差大。"},{"q":"[第八章 资本成本估计] 6.什么是贝塔（β）值？其经济含义是什么？","a":"贝塔是资产收益率对市场组合收益率的敏感性，衡量系统性风险。β=1表示与市场风险一致，β>1表示高系统风险。"},{"q":"[第八章 资本成本估计] 7.CAPM模型中，市场风险溢价的定义及估计方法。","a":"市场风险溢价=市场组合预期收益率-无风险利率；估计方法包括历史数据法（过去市场收益率均值-无风险利率）和隐含法（通过股价反推）。"},{"q":"[第八章 资本成本估计] 问题：用DDM计算权益成本。","a":"权益成本r=D1/P0+g=2×(1+5%)/50+5%=4.2%+5%=9.2%。"},{"q":"[第八章 资本成本估计] 问题：用CAPM（累加法）计算权益成本。","a":"权益成本r=3%+1.2×8%+1.5%=3%+9.6%+1.5%=14.1%。"},{"q":"[第八章 资本成本估计] 问题：计算目标公司权益β（资产β=权益β/[1+(1-t)×D/E]）。","a":"资产β=1.5/[1+(1-25%)×1]=1.5/1.75≈0.857；目标权益β=0.857×[1+(1-25%)×0.5]≈0.857×1.375≈1.18。"},{"q":"[第八章 资本成本估计] 问题：用DDM（固定增长）估计权益成本（g≈(2.1/1.8)^(1/3)-1≈5.4%）。","a":"D1=2.1×(1+5.4%)≈2.21元；r=2.21/42+5.4%≈5.26%+5.4%≈10.66%。"},{"q":"[第八章 资本成本估计] 9. DDM模型的公式为（ ）\nA. r=D1/P0+g B. r=D0/P0+g C. r=P0/D1+g D. r=P0/D0+g","a":"A"},{"q":"[第八章 资本成本估计] 10. 若公司股利增长率超过权益成本，则DDM模型（ ）\nA. 低估股价 B. 高估股价 C. 无法计算 D. 股价为0","a":"C"},{"q":"[第八章 资本成本估计] 11. CAPM模型的公式为（ ）\nA. r=Rf+β×(Rm-Rf) B. r=Rm+β×(Rf-Rm) C. r=Rf+σ×(Rm-Rf) D. r=Rm+σ×(Rf-Rm)","a":"A"},{"q":"[第八章 资本成本估计] 12. 贝塔值通过（ ）计算\nA. 资产收益率与市场收益率的协方差/市场收益率方差 B. 资产收益率方差/市场收益率方差 C. 资产收益率与市场收益率的相关系数 D. 资产收益率均值-市场收益率均值","a":"A"},{"q":"[第八章 资本成本估计] 13. 无风险利率通常选择（ ）\nA. 银行存款利率 B. 10年期国债收益率 C. 同业拆借利率 D. 公司债券利率","a":"B"},{"q":"[第八章 资本成本估计] 14. 某公司β=0.8，Rf=2%，Rm=10%，则权益成本为（ ）\nA. 8.4% B. 10% C. 12% D. 16%","a":"A"},{"q":"[第八章 资本成本估计] 15. 贝塔去杠杆的目的是（ ）\nA. 消除财务风险影响 B. 消除经营风险影响 C. 提高β值 D. 降低β值","a":"A"},{"q":"[第八章 资本成本估计] 16. 累加法估算权益成本时，不需考虑的因素是（ ）\nA. 无风险利率 B. β×市场风险溢价 C. 规模溢价 D. 股利增长率","a":"D"},{"q":"[第八章 资本成本估计] 6. DDM模型的假设包括（ ）\nA. 股利永续增长 B. 增长率g<权益成本r C. 公司持续经营 D. 股利支付率固定","a":"ABC"},{"q":"[第八章 资本成本估计] 7. 影响贝塔值的因素有（ ）\nA. 经营杠杆 B. 财务杠杆 C. 行业特性 D. 公司规模","a":"ABCD"},{"q":"[第八章 资本成本估计] 8. CAPM模型的局限性包括（ ）\nA. 假设市场有效 B. 市场组合无法观测 C. 仅考虑系统风险 D. 忽略规模、价值等因素","a":"ABCD"},{"q":"[第八章 资本成本估计] 9. 权益成本的估计方法有（ ）\nA. DDM B. CAPM C. 债券收益率风险调整法 D. 可比公司法","a":"ABCD"},{"q":"[第八章 资本成本估计] 10. 贝塔调整（去杠杆和加杠杆）的步骤包括（ ）\nA. 可比公司权益β去杠杆得到资产β B. 资产β加杠杆得到目标公司权益β C. 调整税率差异 D. 调整规模差异","a":"AB"},{"q":"[第八章 资本成本估计] 8. 公司资本成本与WACC的关系。","a":"公司资本成本即加权平均资本成本（WACC），是权益成本与税后债务成本的加权平均，权重为目标资本结构下的市场价值占比。"},{"q":"[第八章 资本成本估计] 9. 目标资本结构的定义及确定依据。","a":"目标资本结构是公司长期计划保持的负债与权益比率，依据包括行业平均水平、税收效应、财务风险承受能力、融资灵活性。"},{"q":"[第八章 资本成本估计] 任务：设计WACC计算方案。","a":"WACC=(E/(D+E))×rE + (D/(D+E))×rD×(1-t)=0.5×12% + 0.5×6%×(1-25%)=6% + 2.25%=8.25%。"},{"q":"[第八章 资本成本估计] 任务：确定目标资本结构权重（使用市场价值）。","a":"总市值=4800+12000=16800万；负债权重=4800/16800≈28.57%；权益权重=12000/16800≈71.43%。"},{"q":"[第八章 资本成本估计] 17. WACC计算中，权重应使用（ ）\nA. 账面价值 B. 市场价值 C. 目标价值 D. 清算价值","a":"B"},{"q":"[第八章 资本成本估计] 18. 若公司无负债，则WACC等于（ ）\nA. 权益成本 B. 债务成本 C. 无风险利率 D. 市场利率","a":"A"},{"q":"[第八章 资本成本估计] 19. 公司目标资本结构的核心是（ ）\nA. 负债最低 B. 权益最低 C. 加权平均资本成本最低 D. 融资便利","a":"C"},{"q":"[第八章 资本成本估计] 20. 某公司负债1000万，权益2000万，税前债务成本5%，权益成本10%，税率25%，则WACC为（ ）\nA. 7.5% B. 8.33% C. 9.17% D. 10%","a":"B"},{"q":"[第八章 资本成本估计] 21. 净债务的定义是（ ）\nA. 负债总额-现金及等价物 B. 负债总额-权益总额 C. 长期负债-短期负债 D. 付息负债-无息负债","a":"A"},{"q":"[第八章 资本成本估计] 11. WACC的影响因素包括（ ）\nA. 权益成本 B. 债务成本 C. 所得税率 D. 资本结构","a":"ABCD"},{"q":"[第八章 资本成本估计] 12. 目标资本结构的确定方法有（ ）\nA. 行业均值法 B. 目标杠杆比率法 C. 市值加权法 D. 账面价值加权法","a":"AB"},{"q":"[第八章 资本成本估计] 13. 使用市场价值权重的原因是（ ）\nA. 反映当前市场对公司价值的评估 B. 账面价值可能失真 C. 与融资决策相关 D. 便于计算","a":"ABC"},{"q":"[第八章 资本成本估计] 14. 公司资本成本的用途包括（ ）\nA. 项目估值（NPV计算） B. 业绩评价（EVA） C. 资本预算决策 D. 并购定价","a":"ABCD"},{"q":"[第八章 资本成本估计] 10.项目风险与公司风险不同时，估计项目资本成本的核心步骤。","a":"①选择可比公司；②去杠杆计算资产β；③按项目目标资本结构加杠杆得到权益β；④估算项目权益成本和债务成本；⑤计算项目WACC。"},{"q":"[第八章 资本成本估计] 问题：计算项目权益β及WACC（无风险利率3%，市场风险溢价8%，债务成本5%）。","a":"资产β=1.5/[1+(1-25%)×0.5]=1.5/1.375≈1.09；项目权益β=1.09×[1+(1-25%)×1]=1.09×1.75≈1.91；权益成本=3%+1.91×8%=18.28%；WACC=0.5×18.28% + 0.5×5%×(1-25%)≈9.14%+1.88%=11.02%。"},{"q":"[第八章 资本成本估计] 问题：项目资本成本应为多少？依据是什么？","a":"项目资本成本=公司WACC=10%；依据：项目风险与公司风险相同，可直接使用公司WACC。"},{"q":"[第八章 资本成本估计] 问题：计算项目权益β（债务β=0）。","a":"资产β=1.2/[1+(1-15%)×1]=1.2/1.85≈0.65；项目权益β=0.65×[1+(1-25%)×0.8]=0.65×1.6≈1.04。"},{"q":"[第八章 资本成本估计] 问题：项目B的WACC应如何确定？","a":"选择高风险行业可比公司，估算资产β并加杠杆，计算项目WACC。"},{"q":"[第八章 资本成本估计] 问题：资产β均值为0.8，说明什么？","a":"行业经营风险相同，权益β差异源于财务杠杆不同。"},{"q":"[第八章 资本成本估计] 问题：计算WACC。","a":"WACC=(2/3)×15% + (1/3)×6%×(1-25%)=10% + 1.5%=11.5%。"},{"q":"[第八章 资本成本估计] 问题：解释项目WACC与公司WACC的差异原因。","a":"低风险项目WACC低于公司WACC，高风险项目高于公司WACC，因风险不同需单独估算。"},{"q":"[第八章 资本成本估计] 问题：计算资产β。","a":"资产β=1.5/[1+(1-25%)×0.6]=1.5/1.45≈1.03。"},{"q":"[第八章 资本成本估计] 1. 题目：论述项目风险与公司风险不同时，估算项目资本成本的步骤及理论依据。","a":"步骤：①选择可比公司→②权益β去杠杆得资产β（消除财务风险）→③资产β加杠杆得项目权益β（反映项目财务风险）→④估算权益成本和债务成本→⑤计算项目WACC。理论依据：资产β仅反映经营风险，与资本结构无关，适用于跨公司比较。"},{"q":"[第八章 资本成本估计] 2. 题目：论述目标资本结构在WACC计算中的重要性。","a":"目标资本结构决定权重，影响WACC大小；使用市场价值权重更符合当前融资成本；稳定的目标结构确保WACC的一致性，避免短期波动干扰长期决策。"},{"q":"[第八章 资本成本估计] 3. 题目：比较公司资本成本与项目资本成本的异同。","a":"相同点：均为加权平均资本成本；不同点：公司资本成本反映整体风险，项目资本成本反映特定项目风险，可能高于或低于公司资本成本。"},{"q":"[第八章 资本成本估计] 4. 题目：分析贝塔调整（去杠杆和加杠杆）在项目资本成本估算中的作用。","a":"作用：消除可比公司财务杠杆差异，分离经营风险（资产β），再根据项目资本结构加载财务风险，确保β值反映项目真实风险。"},{"q":"[第八章 资本成本估计] 5. 题目：论述市场价值权重优于账面价值权重的原因。","a":"市场价值反映当前投资者对资产的评价，与融资决策（如增发股票、发行债券）的实际成本相关；账面价值基于历史成本，可能低估/高估真实价值，导致WACC计算偏差。"},{"q":"[第八章 资本成本估计] 2. 题目：比较项目风险与公司风险相同和不同时，资本成本估算方法的差异。","a":"相同风险：直接使用公司WACC；不同风险：需通过可比公司资产β调整估算项目WACC，步骤更复杂，需考虑经营风险和财务风险差异。"},{"q":"[第八章 资本成本估计] 3. 题目：比较税前WACC与税后WACC的应用场景。","a":"税前WACC适用于全权益项目估值；税后WACC适用于有负债项目，考虑利息税盾效应，是公司实际承担的资本成本。"},{"q":"[第八章 资本成本估计] 4. 题目：比较权益β与资产β的经济含义及应用。","a":"权益β反映股东承担的总风险（经营+财务风险），用于CAPM计算权益成本；资产β反映经营风险，用于跨公司比较（如项目资本成本估算中的去杠杆/加杠杆）。"},{"q":"[第八章 资本成本估计] 1.题目：综述中国企业资本成本估计中“规模溢价”的研究现状。","a":"规模溢价指小公司权益成本高于CAPM预测值的部分；中国研究表明，A股市场存在显著规模效应，微型企业规模溢价可达20%以上，需在累加法中调整。"},{"q":"[第八章 资本成本估计] 2.题目：简述《中国企业资本成本参数估计手册》中无风险利率的选择依据。","a":"手册选择10年期国债到期收益率作为无风险利率，因其期限与长期项目匹配，流动性高，违约风险低。"},{"q":"[第八章 资本成本估计] 3.题目：综述可比公司法在项目资本成本估算中的局限性。","a":"局限性：可比公司与项目风险不完全一致；财务数据差异（税率、杠杆）；市场摩擦（流动性、交易成本）导致β估计偏差；需大量可比公司以抵消误差。"},{"q":"[第八章 资本成本估计] 4.题目：简述税后债务成本在WACC中应用的理论基础。","a":"理论基础为MM定理（有税），利息支出税前抵扣减少税负，降低债务实际成本，故WACC需使用税后债务成本以反映税盾价值。"},{"q":"[第八章 资本成本估计] 5.题目：综述CAPM模型在中国资本市场的适用性研究。","a":"研究表明CAPM对A股市场有一定解释力，但存在规模、价值等异常因素；贝塔值稳定性较差，需结合行业β或调整系数使用；市场风险溢价估计存在争议（历史法vs隐含法）。"},{"q":"[第六章 股票估值] 1. 股利贴现模型（DDM）的核心思想是什么？","a":"股票价值等于未来预期股利的现值之和，贴现率为权益资本成本。"},{"q":"[第六章 股票估值] 2. 固定股利增长模型（戈登模型）的假设条件是什么？","a":"股利永久以固定增长率g增长，且增长率g小于权益资本成本r。"},{"q":"[第六章 股票估值] 3. 两阶段股利增长模型的适用场景是什么？","a":"适用于股利在初始阶段高速增长，之后转为稳定低速增长的公司（如成长期向成熟期过渡的企业）。"},{"q":"[第六章 股票估值] 1. 某股票预期下一年股利为2元，股价为50元，权益资本成本为10%，则预期资本利得率为（ ）\nA. 4% B. 6% C. 10% D. 14%","a":"B"},{"q":"[第六章 股票估值] 2. 戈登模型公式为P0=D1/(r-g)，其中D1表示（ ）\nA. 当前股利 B. 下一年预期股利 C. 第t年股利 D. 股利增长率","a":"B"},{"q":"[第六章 股票估值] 3. 若公司股利支付率为40%，留存比率为60%，新投资回报率为15%，则股利增长率g为（ ）\nA. 6% B. 9% C. 15% D. 25%","a":"B"},{"q":"[第六章 股票估值] 4. 两阶段增长模型中，第二阶段的现值计算采用（ ）\nA. 固定增长模型 B. 年金现值公式 C. 单利现值公式 D. 清算价值法","a":"A"},{"q":"[第六章 股票估值] 5. 某股票当前股利为1元，增长率5%，权益资本成本10%，则理论股价为（ ）\nA. 10元 B. 20元 C. 21元 D. 22元","a":"C"},{"q":"[第六章 股票估值] 6. 若公司股利增长率超过权益资本成本，戈登模型将（ ）\nA. 低估股价 B. 高估股价 C. 无法计算 D. 等于面值","a":"C"},{"q":"[第六章 股票估值] 7. 多年期股票估值中，第n年股价Pn的现值取决于（ ）\nA. 第n年股利 B. 第n+1年股利及以后的增长率 C. 当前股利 D. 市场平均利率","a":"B"},{"q":"[第六章 股票估值] 8. 股利贴现模型的局限性不包括（ ）\nA. 股利预测困难 B. 忽略股票回购 C. 适用于非分红公司 D. 对增长率敏感","a":"C"},{"q":"[第六章 股票估值] 1. 股利贴现模型的基本变量包括（ ）\nA. 未来股利 B. 权益资本成本 C. 增长率 D. 股票面值","a":"ABC"},{"q":"[第六章 股票估值] 2. 影响股利增长率g的因素有（ ）\nA. 留存比率 B. 新投资回报率 C. 股利支付率 D. 股票价格","a":"AB"},{"q":"[第六章 股票估值] 3. 两阶段增长模型中，第一阶段的现金流特征包括（ ）\nA. 高速增长 B. 增长率不稳定 C. 固定增长率 D. 期限较短","a":"ABD"},{"q":"[第六章 股票估值] 4. 下列情况中，股利贴现模型不适用的有（ ）\nA. 非分红公司 B. 股利波动大的公司 C. 高增长科技公司 D. 成熟稳定型公司","a":"ABC"},{"q":"[第六章 股票估值] 5. 一年期股票估值公式P0=(D1+P1)/(1+r)中，P1的影响因素包括（ ）\nA. 第二年末股利D2 B. 第二年末股价P2 C. 权益资本成本r D. 当前股利D0","a":"ABC"},{"q":"[第六章 股票估值] 问题：计算当前理论股价P0。","a":"P0=(3+60)/(1+10%)=63/1.1≈57.27元。"},{"q":"[第六章 股票估值] 问题：股价将如何变化？（计算变动前后的P0）","a":"原P0=2×(1+5%)/(15%-5%)=21元；新P0=2×(1+8%)/(15%-8%)=2.16/0.07≈30.86元，股价上升约46.95%。"},{"q":"[第六章 股票估值] 问题：用两阶段模型计算P0。","a":"\n第一阶段股利现值：D1=1.5×1.2=1.8，D2=1.8×1.2=2.16，D3=2.16×1.2=2.592；\nPV1=1.8/(1.12)+2.16/(1.12)^2+2.592/(1.12)^3≈1.607+1.724+1.847≈5.178元；\n第二阶段现值：D4=2.592×1.05=2.7216，P3=2.7216/(12%-5%)≈38.88元，PV2=38.88/(1.12)^3≈27.85元；\nP0=5.178+27.85≈33.03元。"},{"q":"[第六章 股票估值] 问题：用戈登模型计算股价。","a":"D1=(1000×50%)/100=5元/股，g=留存比率×ROE=50%×10%=5%，P0=5/(15%-5%)=50元。"},{"q":"[第六章 股票估值] 4. 总支出模型与股利贴现模型的核心区别是什么？","a":"总支出模型折现的是“股利+股票回购总额”的现值，适用于回购频繁的公司；股利贴现模型仅折现股利。"},{"q":"[第六章 股票估值] 5. 自由现金流贴现模型中，企业价值（EV）的计算公式是什么？","a":"EV=股权价值+债务-现金，其中股权价值=FCF现值（用WACC折现）。"},{"q":"[第六章 股票估值] 9.总支出模型中，股权总价值等于（ ）的现值\nA. 股利总额 B. 回购总额 C. 股利+回购总额 D. 净利润","a":"C"},{"q":"[第六章 股票估值] 4. 销售收入-成本-税收","a":"A"},{"q":"[第六章 股票估值] 11.企业价值（EV）折现的贴现率是（ ）\nA. 权益资本成本 B. 债务成本 C. WACC D. 无风险利率","a":"C"},{"q":"[第六章 股票估值] 12.某公司总支出现值为1000万元，股数200万股，则每股价值为（ ）\nA. 5元 B. 10元 C. 20元 D. 50元","a":"A"},{"q":"[第六章 股票估值] 13.若公司无负债，自由现金流模型的股权价值等于（ ）\nA. 企业价值+现金 B. 企业价值-债务 C. 企业价值 D. 企业价值+债务","a":"C"},{"q":"[第六章 股票估值] 14.WACC的计算公式中，权重基于（ ）\nA. 账面价值 B. 市场价值 C. 目标资本结构 D. 历史平均","a":"B"},{"q":"[第六章 股票估值] 15.总支出模型的优势是（ ）\nA. 忽略股票回购 B. 适用于非分红公司 C. 无需预测增长率 D. 计算简单","a":"B"},{"q":"[第六章 股票估值] 6.自由现金流贴现模型的步骤包括（ ）\nA. 预测FCF B. 计算WACC C. 折现FCF得EV D. EV=股权价值+债务-现金","a":"ABCD"},{"q":"[第六章 股票估值] 7.总支出模型的适用场景包括（ ）\nA. 高回购率公司 B. 股利不稳定公司 C. 成熟行业 D. 初创公司","a":"AB"},{"q":"[第六章 股票估值] 8.影响WACC的因素有（ ）\nA. 权益资本成本 B. 债务成本 C. 税率 D. 资本结构","a":"ABCD"},{"q":"[第六章 股票估值] 9.企业价值（EV）的估值乘数包括（ ）\nA. EV/EBIT B. EV/EBITDA C. EV/销售收入 D. 市盈率","a":"ABC"},{"q":"[第六章 股票估值] 10.与股利贴现模型相比，自由现金流模型的优势是（ ）\nA. 无需预测股利 B. 适用于负债公司 C. 反映整体价值 D. 计算更简单","a":"ABC"},{"q":"[第六章 股票估值] 任务：用总支出模型设计估值方案并计算每股价值。","a":"\n步骤：①计算总支出现值=5000/(10%-5%)=100000万元；②每股价值=100000/1000=100元。"},{"q":"[第六章 股票估值] 任务：用FCF模型计算每股价值。","a":"\n步骤：①计算终值TV=1500×1.03/(12%-3%)=17166.67万元；②FCF现值=1000/(1.12)+1200/(1.12)^2+1500/(1.12)^3+17166.67/(1.12)^3≈892.86+956.63+1067.67+11834.48≈14751.64万元（EV）；③股权价值=14751.64-2000+500=13251.64万元；④每股价值=13251.64/1000≈13.25元。"},{"q":"[第六章 股票估值] 问题：计算FCF。","a":"FCF=1000×(1-25%)+200-300-100=750+200-400=550万元。"},{"q":"[第六章 股票估值] 6. 市盈率（P/E）的经济含义是什么？","a":"每1元盈利对应的股价，反映投资者为单位盈利支付的价格。"},{"q":"[第六章 股票估值] 7. EV/EBITDA乘数的优势是什么？","a":"不受资本结构、折旧政策影响，适用于亏损或高杠杆公司。"},{"q":"[第六章 股票估值] 16. 静态市盈率使用的盈利是（ ）\nA. 未来12个月预期盈利 B. 过去12个月实际盈利 C. 当年预测盈利 D. 行业平均盈利","a":"B"},{"q":"[第六章 股票估值] 17. 市净率（P/B）适用于（ ）行业\nA. 高科技 B. 银行 C. 互联网 D. 初创公司","a":"B"},{"q":"[第六章 股票估值] 18. 某公司股价20元，每股销售收入10元，则市销率（P/S）为（ ）\nA. 0.5 B. 2 C. 10 D. 20","a":"B"},{"q":"[第六章 股票估值] 19. 可比公司法中，“可比公司”需相似的（ ）\nA. 行业、规模、风险 B. 股价、盈利 C. 资产负债率 D. 成立时间","a":"A"},{"q":"[第六章 股票估值] 20. 若目标公司ROE高于可比公司平均水平，则其合理P/B应（ ）行业均值\nA. 低于 B. 等于 C. 高于 D. 无关","a":"C"},{"q":"[第六章 股票估值] 21. EV/EBITDA乘数中，EBITDA反映（ ）\nA. 税前利润 B. 税息折旧摊销前利润 C. 净利润 D. 经营现金流","a":"B"},{"q":"[第六章 股票估值] 22. 相对估值法的局限性不包括（ ）\nA. 忽略公司独特优势 B. 依赖市场有效性 C. 适用于亏损公司 D. 需要可比公司","a":"C\n难度中等"},{"q":"[第六章 股票估值] 23. 某行业平均P/E=20，目标公司EPS=1.5元，则合理股价为（ ）\nA. 13.33元 B. 20元 C. 30元 D. 300元","a":"C"},{"q":"[第六章 股票估值] 24. 市销率适用于（ ）公司\nA. 盈利为负 B. 高增长 C. 重资产 D. 金融","a":"A"},{"q":"[第六章 股票估值] 11. 常用的估值乘数包括（ ）\nA. P/E B. P/B C. P/S D. EV/EBITDA","a":"ABCD"},{"q":"[第六章 股票估值] 12. 市盈率的影响因素有（ ）\nA. 增长率 B. 风险（r） C. 股利支付率 D. 账面价值","a":"ABC"},{"q":"[第六章 股票估值] 13. 可比公司选择的标准包括（ ）\nA. 相同行业 B. 相似规模 C. 相近增长率 D. 类似资本结构","a":"ABCD"},{"q":"[第六章 股票估值] 14. 市净率的缺点包括（ ）\nA. 受会计政策影响大 B. 忽略资产盈利能力 C. 不适用于轻资产公司 D. 可能为负","a":"ABC"},{"q":"[第六章 股票估值] 4. 相对估值无需贴现率，绝对估值需要","a":"AD"},{"q":"[第六章 股票估值] 16. EV/EBITDA适用于（ ）\nA. 资本密集型公司 B. 高杠杆公司 C. 亏损公司 D. 服务型公司","a":"ABC"},{"q":"[第六章 股票估值] 问题：若目标公司增长率高于行业平均，合理P/E应为（ ）\nA. 15 B. 20 C. 25 D. >25","a":"D"},{"q":"[第六章 股票估值] 问题：计算P/E、P/B、P/S。","a":"P/E=30/2=15，P/B=30/10=3，P/S=30/15=2。"},{"q":"[第六章 股票估值] 问题：目标公司EBITDA=5000万元，合理EV为（ ）","a":"平均EV/EBITDA=(10+12+14)/3=12，EV=5000×12=60000万元。"},{"q":"[第六章 股票估值] 问题：解释互联网行业P/E高于银行的原因。","a":"互联网行业增长率更高，市场预期未来盈利增长快，故P/E更高。"},{"q":"[第六章 股票估值] 问题：目标公司估值是否合理？","a":"合理；因目标公司ROE高于行业，P/E溢价具有合理性。"},{"q":"[第六章 股票估值] 1. 题目：比较市盈率（P/E）与市销率（P/S）的适用场景。","a":"P/E适用于盈利稳定的成熟公司；P/S适用于亏损、高增长或轻资产公司。"},{"q":"[第六章 股票估值] 2. 题目：对比绝对估值法（如DDM）与相对估值法的优缺点。","a":"绝对估值法更严谨但依赖预测；相对估值法简便但受市场情绪影响，无法判断行业整体泡沫。"},{"q":"[第六章 股票估值] 3. 题目：比较EV/EBITDA与P/E在跨行业估值中的适用性。","a":"EV/EBITDA更适用于跨行业，因剔除资本结构、折旧差异；P/E受行业盈利特性影响大（如高增长行业P/E更高）。"},{"q":"[第六章 股票估值] 1. 题目：综述市盈率（P/E）在IPO定价中的应用局限。","a":"依赖盈利预测准确性，忽略非财务因素（如成长性），在亏损或高增长公司中失效，可能导致IPO抑价或溢价。"},{"q":"[第六章 股票估值] 2. 题目：根据教材“拓展阅读”，总结中国早期IPO固定市盈率定价的弊端。","a":"固定市盈率（如15倍）导致人为低估股价，引发上市首日巨额涨幅（IPO抑价），市场机制失效。"},{"q":"[第六章 股票估值] 3. 题目：综述估值乘数选择的影响因素。","a":"公司生命周期（成长期用P/S，成熟期用P/E）、行业特性（银行用P/B）、财务状况（亏损用EV/EBITDA）、市场环境（牛市偏好P/E，熊市偏好P/B）。"},{"q":"[第六章 股票估值] 1. 题目：论述股利贴现模型中股利增长率g的确定方法及局限性。","a":"确定方法：g=留存比率×新投资回报率（ROE）；局限性：假设ROE和留存比率长期稳定，忽略外部融资和风险变化。"},{"q":"[第六章 股票估值] 2. 题目：论述自由现金流贴现模型中WACC的估算对估值结果的敏感性。","a":"WACC上升导致EV下降，反之亦然；WACC估算受权益成本、债务成本、税率、资本结构影响，微小变动可能显著改变估值。"},{"q":"[第六章 股票估值] 3. 题目：论述相对估值法中可比公司选择的关键步骤及注意事项。","a":"步骤：①确定行业→②筛选相似规模/风险/增长率公司→③计算平均乘数→④调整目标公司溢价/折价；注意事项：避免选择异常值（如亏损公司），考虑会计政策差异。"},{"q":"[第六章 股票估值] 4. 题目：分析两阶段股利增长模型中高速增长期长度对估值的影响。","a":"高速增长期越长，估值越高；但需合理设定，过长可能高估（假设增长率不可持续），过短可能低估。"},{"q":"[第六章 股票估值] 5. 题目：论述估值乘数法在跨境并购中的挑战及应对措施。","a":"挑战：会计准则差异、市场流动性不同、行业结构差异；措施：调整财务数据至统一标准，选择区域可比公司，结合绝对估值法交叉验证。"},{"q":"[第十一章 杠杆公司估值] 1. 简述加权平均资本成本（WACC）法的核心思想及适用条件。","a":"核心思想：以税后加权平均资本成本对自由现金流（FCF）贴现，得到杠杆项目价值；适用条件：项目风险与公司风险一致，负债权益比固定。"},{"q":"[第十一章 杠杆公司估值] 2. “固定负债权益比”假设对WACC法的意义是什么？","a":"确保WACC为常数，无需逐期调整贴现率；债务随项目价值同步变动，税盾风险与项目风险一致。"},{"q":"[第十一章 杠杆公司估值] 2. 使用税后债务成本计算贴现率 D. 提高权益资本成本","a":"C"},{"q":"[第十一章 杠杆公司估值] 2. 某公司负债5000万元，权益5000万元，债务成本6%，权益成本12%，税率25%，其WACC为（ ）\nA. 7.5% B. 8.25% C. 9% D. 10.5%","a":"B"},{"q":"[第十一章 杠杆公司估值] 2. 公司现有债务水平 D. 自由现金流的50%","a":"B"},{"q":"[第十一章 杠杆公司估值] 4. WACC法计算项目价值时，贴现的现金流是（ ）\nA. 流向股东的自由现金流 B. 无杠杆自由现金流\nC. 税后净利润 D. 息税前利润","a":"B"},{"q":"[第十一章 杠杆公司估值] 5. 若公司负债权益比为1:1，债务成本5%，权益成本10%，税率20%，则WACC为（ ）\nA. 6.5% B. 7% C. 7.5% D. 8%","a":"A"},{"q":"[第十一章 杠杆公司估值] 6. 下列哪项不是WACC法的假设？（ ）\nA. 负债权益比固定 B. 公司税是唯一市场摩擦\nC. 项目风险与公司风险一致 D. 税盾以债务成本贴现","a":"D"},{"q":"[第十一章 杠杆公司估值] 7. 公司当前WACC为8%，新项目风险更高，其WACC应（ ）\nA. 高于8% B. 低于8% C. 等于8% D. 无法确定","a":"A"},{"q":"[第十一章 杠杆公司估值] 8. 固定负债权益比下，项目价值增加1000万元，债务应增加（ ）\nA. 1000万元 B. 500万元（若负债比50%）\nC. 0万元 D. 取决于初始投资","a":"B"},{"q":"[第十一章 杠杆公司估值] 2. 计算税后WACC D. 贴现FCF得到项目价值","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 2. 影响WACC的因素有（ ）\nA. 债务成本 B. 权益成本 C. 税率 D. 负债权益比","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 2. WACC为常数 D. 无需考虑财务困境成本","a":"ABC"},{"q":"[第十一章 杠杆公司估值] 2. WACC = rU（无税时） D. WACC与rU同向变动","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 2. 适用于负债权益比变动的情况 D. 直接反映杠杆价值","a":"AB"},{"q":"[第十一章 杠杆公司估值] 问题：计算WACC及项目NPV。","a":"WACC=（50%×6%×75%）+（50%×12%）=7.5%；NPV=1500×(P/A,7.5%,5)-5000≈1500×4.0459-5000=1068.85万元。"},{"q":"[第十一章 杠杆公司估值] 问题：新项目应融资多少债务？","a":"债务融资=8000×50%=4000万元。"},{"q":"[第十一章 杠杆公司估值] 3. 调整现值（APV）法的核心公式及步骤。","a":"公式：VL=VU+PV(税盾)；步骤：①计算无杠杆项目价值VU（用rU贴现FCF）；②计算税盾现值（用rU贴现利息×t）；③加总得杠杆价值。"},{"q":"[第十一章 杠杆公司估值] 4. APV法中税盾贴现率选择rU的原因。","a":"目标负债权益比下，税盾随项目价值变动，风险与FCF一致，故用无杠杆资本成本rU贴现。"},{"q":"[第十一章 杠杆公司估值] 2. 无杠杆资本成本rU D. 债务成本rD","a":"C"},{"q":"[第十一章 杠杆公司估值] 10. 某项目FCF为每年1000万元，rU=10%，永续经营，VU为（ ）\nA. 5000万元 B. 10000万元 C. 15000万元 D. 20000万元","a":"B"},{"q":"[第十一章 杠杆公司估值] 11. 债务5000万元，利率6%，税率25%，永续债务的税盾现值为（ ）\nA. 300万元 B. 750万元 C. 1200万元 D. 1500万元","a":"B"},{"q":"[第十一章 杠杆公司估值] 12. APV法与WACC法的主要区别是（ ）\nA. 是否考虑税盾 B. 是否使用贴现率调整\nC. 是否单独计算税盾价值 D. 是否假设负债权益比固定","a":"C"},{"q":"[第十一章 杠杆公司估值] 13. 目标负债权益比下，第t期税盾=（ ）\nA. Dt×rD×t B. Dt-1×rD×t C. FCFt×t D. (Dt-Dt-1)×t","a":"B"},{"q":"[第十一章 杠杆公司估值] 2. 仅适用于固定负债权益比 D. 贴现率难以估计","a":"B"},{"q":"[第十一章 杠杆公司估值] 15. 某项目VU=8000万元，PV(税盾)=2000万元，初始投资9000万元，APV法下NPV=（ ）\nA. 500万元 B. 1000万元 C. 1500万元 D. 2000万元","a":"B"},{"q":"[第十一章 杠杆公司估值] 2. 存在财务困境成本 D. 固定负债权益比","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 7. 计算税盾现值需已知的参数有（ ）\nA. 债务额Dt B. 利率rD C. 税率t D. 贴现率rU","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 2. APV法中VL=VU+PV(税盾) D. WACC法中VL=VU+PV(税盾)","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 9. APV法相比WACC法的优势有（ ）\nA. 假设更宽松（目标负债比即可） B. 可单独分析税盾贡献\nC. 适用于复杂资本结构 D. 计算更简便","a":"ABC"},{"q":"[第十一章 杠杆公司估值] 问题：用APV法计算VL。","a":"VU=1000/10%=10000万元；PV(税盾)=5000×6%×25%/10%=750万元；VL=10000+750=10750万元。"},{"q":"[第十一章 杠杆公司估值] 问题：计算税盾现值及VL。","a":"税盾=400×5%×25%=5万（第1期），300×5%×25%=3.75万（第2期），200×5%×25%=2.5万（第3期）；PV(税盾)=5/(1.1)+3.75/(1.1)^2+2.5/(1.1)^3≈9.28万元；VU=-2000+1000/1.1+1500/(1.1)^2≈177.6万元；VL=177.6+9.28≈186.88万元。"},{"q":"[第十一章 杠杆公司估值] 5. 权益现金流（FTE）法的核心公式及现金流调整项。","a":"公式：权益价值=FCFE/rE；调整项：扣除税后利息、加净借入（Dt-Dt-1）。"},{"q":"[第十一章 杠杆公司估值] 6. FTE法与APV法的异同。","a":"相同点：均需计算负债和价值，假设目标负债比；不同点：FTE直接贴现权益现金流（FCFE），用rE贴现；APV先算VU再加税盾。"},{"q":"[第十一章 杠杆公司估值] 2. EBIT×(1-t)+折旧-资本支出-ΔNWC+净借入 D. 以上均正确","a":"D"},{"q":"[第十一章 杠杆公司估值] 17.FTE法的贴现率是（ ）\nA. WACC B. rU C. rE D. rD","a":"C"},{"q":"[第十一章 杠杆公司估值] 18.某项目FCFE依次为-500万、300万、400万，rE=15%，则权益价值为（ ）\nA. 57.8万元 B. 78.3万元 C. 104.2万元 D. 126.5万元","a":"B"},{"q":"[第十一章 杠杆公司估值] 19.FTE法下，净借入（Net Borrowing）的计算公式是（ ）\nA. Dt-1-Dt B. Dt-Dt-1 C. 利息支出×(1-t) D. 债务总额×rD","a":"B"},{"q":"[第十一章 杠杆公司估值] 20.下列哪项不属于FCFE的调整项？（ ）\nA. 税后利息 B. 净借入 C. 折旧 D. 资本支出","a":"C"},{"q":"[第十一章 杠杆公司估值] 2. 目标负债比 D. 以上均是","a":"D"},{"q":"[第十一章 杠杆公司估值] 2. 贴现FCFE得到权益价值 D. 加总债务价值得到VL","a":"ABC"},{"q":"[第十一章 杠杆公司估值] 2. FCFE是流向股东的现金流 D. FCFE不包含债权人现金流","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 12. 下列方法中需计算净借入的有（ ）\nA. WACC法 B. APV法 C. FTE法 D. 以上均是","a":"C"},{"q":"[第十一章 杠杆公司估值] 1. 比较WACC、APV、FTE三种方法对税盾的处理方式。","a":"WACC：税盾反映在贴现率（税后rD）；APV：税盾单独计算现值并加总；FTE：税盾反映在现金流（扣除税后利息）。"},{"q":"[第十一章 杠杆公司估值] 2. 三种方法的假设条件差异。","a":"WACC：固定负债权益比；APV、FTE：目标负债比（可变动）。"},{"q":"[第十一章 杠杆公司估值] 3. 三种估值方法的优缺点比较。","a":"WACC优点：简单直观，无需单独计算税盾；缺点：假设严格（固定负债比）。APV优点：假设宽松，可拓展至其他市场摩擦；缺点：计算复杂。FTE优点：直接反映权益价值；缺点：需同步计算负债与价值。"},{"q":"[第十一章 杠杆公司估值] 4. 在项目风险与公司风险不同时，三种方法的适用性排序。","a":"APV > FTE > WACC；APV可灵活调整rU，FTE需重新估计rE，WACC假设风险一致不适用。"},{"q":"[第十一章 杠杆公司估值] 7. 如何用“可比公司法”估计项目的无杠杆资本成本（rU）？","a":"步骤：①选择同行业可比公司；②计算可比公司税前WACC（即rU）；③取均值作为项目rU。"},{"q":"[第十一章 杠杆公司估值] 8. 项目杠杆与公司杠杆的区别及对资本成本的影响。","a":"区别：项目杠杆是增量融资安排，可能与公司整体杠杆不同；影响：项目杠杆独立决定其rE和WACC，与公司杠杆无关。"},{"q":"[第十一章 杠杆公司估值] 22. 估计项目rU时，可比公司的选择标准是（ ）\nA. 相同行业 B. 相似风险 C. 目标负债比 D. 以上均是","a":"D"},{"q":"[第十一章 杠杆公司估值] 23. 某可比公司rE=12%，rD=6%，负债比40%，t=25%，其rU=（ ）\nA. 8.4% B. 9.6% C. 10% D. 10.8%","a":"B"},{"q":"[第十一章 杠杆公司估值] 24. 项目rU=10%，目标负债比30%，rD=5%，t=25%，则rE=（ ）\nA. 12.25% B. 13.5% C. 14% D. 15%","a":"A"},{"q":"[第十一章 杠杆公司估值] 2. 行业风险高 D. 公司税税率高","a":"C"},{"q":"[第十一章 杠杆公司估值] 26. 公司整体WACC=9%，新项目风险更高，其WACC应（ ）\nA. 低于9% B. 等于9% C. 高于9% D. 无法确定","a":"C"},{"q":"[第十一章 杠杆公司估值] 27. 可比公司法中，若目标项目负债比与可比公司不同，需调整的是（ ）\nA. rU B. rE C. rD D. 无需调整","a":"B"},{"q":"[第十一章 杠杆公司估值] 2. 行业平均杠杆 D. 以上均是","a":"D"},{"q":"[第十一章 杠杆公司估值] 29. 某项目无杠杆价值1000万元，税盾现值200万元，若项目杠杆提高，VL将（ ）\nA. 增加 B. 减少 C. 不变 D. 取决于rU","a":"A"},{"q":"[第十一章 杠杆公司估值] 30. 用可比公司法计算rU时，需假设可比公司（ ）\nA. 无税 B. 固定负债比 C. 风险与项目一致 D. 零增长","a":"C"},{"q":"[第十一章 杠杆公司估值] 2. 税前WACC法 D. 股利增长模型","a":"AC"},{"q":"[第十一章 杠杆公司估值] 2. 公司整体财务状况 D. 行业监管要求","a":"ABCD"},{"q":"[第十一章 杠杆公司估值] 15. 项目rE与下列哪些因素正相关？（ ）\nA. rU B. 负债比 C. rD D. 税率","a":"AB"},{"q":"[第十一章 杠杆公司估值] 2. 调整项目负债比 D. 取均值作为项目rU","a":"ABD"},{"q":"[第十一章 杠杆公司估值] 17. 下列关于项目杠杆与公司杠杆的说法正确的有（ ）\nA. 项目杠杆是增量概念 B. 公司杠杆是存量概念\nC. 项目杠杆可能高于或低于公司杠杆 D. 两者必须保持一致","a":"ABC"},{"q":"[第十一章 杠杆公司估值] 问题：计算项目rU。","a":"A公司rU=15%×50%+5%×50%=10%；B公司rU=12%×70%+4%×30%=9.6%；项目rU=(10%+9.6%)/2=9.8%。"},{"q":"[第十一章 杠杆公司估值] 问题：根据比亚迪、上汽集团、广汽集团数据，计算项目rU均值。","a":"比亚迪rU=12%×45%+3.85%×55%≈7.42%；上汽集团=8%×35%+5.51%×65%≈6.48%；广汽集团=7.5%×66%+5%×34%≈6.65%；均值≈6.85%。"},{"q":"[第十一章 杠杆公司估值] 问题：解释第3期借债能力下降的原因。","a":"项目连续价值随时间递减，目标负债比下债务同步减少。"},{"q":"[第十一章 杠杆公司估值] 问题：若三者结果不一致，可能的原因是什么？","a":"假设条件未满足（如WACC法负债比未固定）、税盾贴现率选择错误、现金流计算误差。"},{"q":"[第十一章 杠杆公司估值] 问题：负债比从20%升至50%时，rE上升而WACC下降的原因。","a":"负债增加导致财务风险上升，rE上升；但税盾效应增强，WACC下降。"},{"q":"[第十一章 杠杆公司估值] 问题：新项目风险高于公司整体时，为何应使用项目rU而非公司WACC？","a":"项目风险独立于公司，需匹配自身风险的贴现率，否则会错误估值。"},{"q":"[第十一章 杠杆公司估值] 问题：用APV法计算收购价值（FCF=1000万/年，永续）。","a":"VU=1000/8%=12500万元；PV(税盾)=（12500×40%×5%×25%）/8%=781.25万元；VL=12500+781.25=13281.25万元。"},{"q":"[第十一章 杠杆公司估值] 问题：分别用WACC法和APV法计算NPV并验证一致性。","a":"WACC=6%×(1-25%)×5%+rE×50%（rE=10%+50%×(10%-6%)=12%）→ WACC=7.5%；NPV=2000×2.5771-800≈-344.58万元。APV：VU=2000×(P/A,10%,3)=4973.7万元；PV(税盾)=（4973.7×50%×6%×25%）×(P/A,10%,3)≈171.5万元；VL=4973.7+171.5=5145.2万元；NPV=5145.2-8000=-2854.8万元（注：原数据可能需调整，此处假设验证逻辑）。"},{"q":"[第十一章 杠杆公司估值] 问题：用APV法分析财务困境风险对估值的影响。","a":"需扣除财务困境成本现值，VL=VU+PV(税盾)-PV(财务困境成本)。"},{"q":"[第十一章 杠杆公司估值] 问题：错误原因及修正方法。","a":"未加回净借入导致FCFE被低估；修正：FCFE=FCF-税后利息+净借入。"},{"q":"[第十一章 杠杆公司估值] 问题：可能导致的估值偏差及改进措施。","a":"高风险项目被高估（WACC偏低）；改进：用可比公司法计算项目rU。"},{"q":"[第十一章 杠杆公司估值] 1. 题目：论述WACC、APV、FTE三种方法在理论上的一致性。","a":"在完美市场假设下，三种方法均基于自由现金流贴现原理，仅税盾处理方式不同，最终估值结果一致。"},{"q":"[第十一章 杠杆公司估值] 2. 题目：分析“目标负债比”与“固定负债比”对税盾风险的影响差异。","a":"目标负债比下税盾随项目价值波动，风险与FCF一致；固定负债比下税盾风险与债务风险一致（用rD贴现）。"},{"q":"[第十一章 杠杆公司估值] 3. 题目：为什么说APV法是最灵活的估值方法？","a":"可拓展至财务困境成本、发行成本等市场摩擦，无需固定负债比假设。"},{"q":"[第十一章 杠杆公司估值] 4. 题目：论述项目资本成本估计中“可比公司法”的关键步骤及注意事项。","a":"步骤：选择可比公司→计算rU→调整杠杆；注意事项：行业匹配、风险相似、数据时效性。"},{"q":"[第十一章 杠杆公司估值] 5. 题目：解释“现金是负负债”对项目杠杆水平确定的影响。","a":"项目现金增加相当于净负债减少，降低杠杆；现金减少则提高杠杆，需在净负债计算中扣除现金。"},{"q":"[第十一章 杠杆公司估值] 6. 题目：比较MM定理与APV法对税盾价值的处理差异。","a":"MM定理税盾=D×t；APV法税盾=利息×t的现值，考虑债务动态调整。"},{"q":"[第十一章 杠杆公司估值] 7. 题目：论述FTE法在私募股权估值中的优势。","a":"直接计算权益价值，契合PE关注股东回报的需求；适应复杂资本结构（如多轮融资）。"},{"q":"[第十一章 杠杆公司估值] 8. 题目：分析税率变化对三种估值方法结果的影响。","a":"税率上升→税盾价值增加→VL（APV）上升；WACC下降→VL上升；FCFE增加→权益价值上升。"},{"q":"[第十一章 杠杆公司估值] 9. 题目：为什么项目杠杆水平应优先考虑增量融资安排？","a":"项目杠杆是独立于公司的增量决策，反映项目自身风险和融资能力，与公司存量杠杆无关。"},{"q":"[第十一章 杠杆公司估值] 10. 题目：论述“税盾贴现率之争”的核心观点及现实选择。","a":"争议：用rU（与FCF风险一致）还是rD（债务风险）；现实选择：目标负债比下用rU，固定债务下用rD。"},{"q":"[第十一章 杠杆公司估值] 任务：设计估值方案（含方法选择、rU计算、杠杆水平确定）。","a":"方法：APV法；rU：可比公司法（选择3家科技公司计算均值）；杠杆水平：30%（匹配行业平均，降低财务风险）。"},{"q":"[第十一章 杠杆公司估值] 任务：选择估值方法并说明理由。","a":"WACC法；理由：固定负债比（永续债规模稳定），现金流可预测，计算简便。"},{"q":"[第十一章 杠杆公司估值] 任务：设计税盾计算方案。","a":"分币种计算债务成本和税率，按APV法单独加总各币种税盾现值。"},{"q":"[第十一章 杠杆公司估值] 任务：选择估值方法并解释。","a":"APV法；理由：无需固定负债比假设，可灵活调整税盾贴现率。"},{"q":"[第十一章 杠杆公司估值] 任务：设计分阶段资本成本方案。","a":"第一阶段（研发期）用高rU（可比初创公司）；第二阶段（成熟期）用低rU（可比稳定期公司），分段贴现后加总。"},{"q":"[第十一章 杠杆公司估值] 1. 题目：综述可比公司法估计项目rU的实证研究进展。","a":"研究表明，行业分类细化（如SIC四位码）和风险调整（如剔除异常值）可提高rU估计精度；但跨国可比仍受会计准则差异影响。"},{"q":"[第十一章 杠杆公司估值] 2. 题目：总结税盾现值计算方法的学术争议。","a":"争议焦点：贴现率选择（rU vs rD）、债务动态调整模型（目标负债比vs固定债务）；最新研究支持目标负债比下用rU贴现。"},{"q":"[第十三章 债务与债券] 8. 下列哪种贷款无需提供担保物？（ ）\nA. 抵押贷款 B. 信用贷款 C. 保证担保贷款 D. 贴现贷款","a":"B"},{"q":"[第十三章 债务与债券] 9. 商业票据的典型期限范围是（ ）\nA. 1-30天 B. 1-270天 C. 1-5年 D. 5年以上","a":"B"},{"q":"[第十三章 债务与债券] 10. 贷款协议中不包含的条款是（ ）\nA. 贷款期限 B. 利率 C. 转换价格 D. 担保","a":"C"},{"q":"[第十三章 债务与债券] 11. 某企业借款100万元，补偿性存款余额要求为10%，名义利率5%，则实际利率为（ ）\nA. 5% B. 5.56% C. 4.5% D. 5.26%","a":"B"},{"q":"[第十三章 债务与债券] 12. 商业信用中“1/10, n/30”条款的含义是（ ）\nA. 10天内付款享受1%折扣，30天内全额付款\nB. 10天内付款付1%，30天内付全款\nC. 10天内付款1折，30天内无折扣\nD. 10天内付款10%，30天内付剩余90%","a":"A"},{"q":"[第十三章 债务与债券] 13. 某企业获得1年期贴现贷款100万元，名义利率6%，则实际借款金额为（ ）\nA. 94万元 B. 96万元 C. 100万元 D. 106万元","a":"A"},{"q":"[第十三章 债务与债券] 2. 大型且信用良好的企业 D. 仅金融机构可发行","a":"C"},{"q":"[第十三章 债务与债券] 15. 商业信用的主要形式包括（ ）\nA. 应付账款 B. 应付票据 C. 预收账款 D. 商业票据","a":"ABC"},{"q":"[第十三章 债务与债券] 16. 银行贷款的利率类型有（ ）\nA. 单利 B. 贴现利率 C. 补偿性存款余额利率 D. 固定利率","a":"ABCD"},{"q":"[第十三章 债务与债券] 2. 研发投入 D. 临时资金周转","a":"AD"},{"q":"[第十三章 债务与债券] 2. 兼具结算和融资功能 D. 无信用风险","a":"ABC"},{"q":"[第十三章 债务与债券] 19. 银行贷款的担保方式包括（ ）\nA. 保证担保 B. 抵押担保 C. 信用担保 D. 贴现担保","a":"ABD"},{"q":"[第十三章 债务与债券] 20. 银行贷款的利率形式包括（ ）\nA. 单利 B. 复利 C. 贴现利率 D. 补偿性余额利率","a":"ACD"},{"q":"[第十三章 债务与债券] 2. 成本高于银行贷款 D. 受经济周期影响大","a":"ABD"},{"q":"[第十三章 债务与债券] 23.某制造企业在销售旺季需资金采购原材料，预计3个月内可收回货款。该企业应选择哪种债务融资工具？说明理由。","a":"应选择短期贷款或商业票据。理由：短期贷款期限匹配（1年以内），手续灵活；商业票据由信用良好企业发行，期限1-270天，融资成本可能低于银行贷款。\n商业票据"},{"q":"[第十三章 债务与债券] 商业票据\n24.某企业放弃“2/15, n/45”的商业信用条款，计算其放弃现金折扣的成本（按公式13.5）。","a":"放弃现金折扣成本=（2%/(1-2%)）×（360/(45-15)）≈24.49%"},{"q":"[第十三章 债务与债券] 25.某企业需筹集3年期资金用于设备更新，推荐两种融资工具并比较成本。","a":"推荐银行长期贷款和中期票据。银行贷款可能需要抵押，利率较高；中期票据发行成本较低，资金用途灵活。\n债券"},{"q":"[第十三章 债务与债券] 债券\n26.某企业放弃“3/10, n/60”的商业信用，计算其放弃现金折扣的年化成本。","a":"放弃现金折扣成本=（3%/(1-3%)）×（360/(60-10)）≈22.27%"},{"q":"[第十三章 债务与债券] 27.某企业流动比率为1.5（行业平均2:1），应优先选择哪种债务融资工具？","a":"选择短期贷款，避免增加长期负债，缓解流动性压力。"},{"q":"[第十三章 债务与债券] 28. 概念辨析：国债与市政债券","a":"国债由中央政府发行，无信用风险；市政债券由地方政府发行，分为一般责任债（税收担保）和收益债（项目收入担保）。中国无市政债，地方政府债类似一般责任债。"},{"q":"[第十三章 债务与债券] 29. 概念辨析：偿债基金与赎回条款","a":"偿债基金是发行人定期向信托人支付资金以保证到期偿付，降低违约风险；赎回条款是发行人在特定条件下可提前赎回债券，保护发行人利益。"},{"q":"[第十三章 债务与债券] 30. 概念辨析：零息票债券与息票债券","a":"零息票债券折价发行，到期支付面值，无利息；息票债券定期支付固定利息，到期还本。"},{"q":"[第十三章 债务与债券] 31. 概念辨析：可赎回债券与可回售债券","a":"可赎回债券赋予发行人提前赎回权利，保护发行人利益；可回售债券赋予持有人卖回权利，保护债权人利益。"},{"q":"[第十三章 债务与债券] 32. 概念辨析：零息票债券定价与息票债券定价","a":"零息票债券价格=面值/(1+市场利率)^期限；息票债券价格=Σ（利息/(1+市场利率)^t）+面值/(1+市场利率)^n。"},{"q":"[第十三章 债务与债券] 33. 概念辨析：一般责任债与收益债券","a":"一般责任债以政府税收担保；收益债券以项目运营收入担保，如机场、医院项目债券。"},{"q":"[第十三章 债务与债券] 34. 中国债券市场中，公司信用类债券不包括（ ）\nA. 企业债 B. 公司债 C. 同业存单 D. 中期票据","a":"C"},{"q":"[第十三章 债务与债券] 35. 债券合约中保护债权人利益的条款是（ ）\nA. 赎回条款 B. 回售条款 C. 转换条款 D. 偿债基金条款","a":"D"},{"q":"[第十三章 债务与债券] 36. 债券定价中，当市场利率高于票面利率时，债券价格（ ）\nA. 高于面值 B. 等于面值 C. 低于面值 D. 无法确定","a":"C"},{"q":"[第十三章 债务与债券] 37. 中国公司信用类债券不包括（ ）\nA. 超短期融资券 B. 中期票据 C. 同业存单 D. 企业债","a":"C"},{"q":"[第十三章 债务与债券] 38. 中国国债交易的主要场所是（ ）\nA. 交易所市场 B. 银行间债券市场 C. 柜台市场 D. 期货市场","a":"B"},{"q":"[第十三章 债务与债券] 39. 面值1000元、票面利率5%、期限5年的息票债券，市场利率6%，其价格为（ ）\nA. 957.88元 B. 1000元 C. 1042.12元 D. 无法计算","a":"A"},{"q":"[第十三章 债务与债券] 40. 中国债券市场发展的“迅速发展阶段”是（ ）\nA. 1981-1991年 B. 1992-1998年 C. 1999-2016年 D. 2017年至今","a":"C"},{"q":"[第十三章 债务与债券] 41. 债券的合约条款包括（ ）\nA. 基本条款 B. 偿付条款 C. 限制性条款 D. 税务条款","a":"ABC"},{"q":"[第十三章 债务与债券] 42. 根据发行主体，国际市场债券包括（ ）\nA. 国债 B. 政府机构债 C. 市政债券 D. 公司债","a":"ABCD"},{"q":"[第十三章 债务与债券] 43. 根据“2004-2022年我国社会融资规模占比情况”（图13-1），指出债务融资与股权融资的结构特点。","a":"债务融资占比超50%，股权融资仅占3%左右，反映我国融资结构以债务为主，股权融资占比极低。"},{"q":"[第十三章 债务与债券] 44. 根据表13-1“早期发展阶段的中国债券”，指出1985年中国大陆发行的首只企业债的发行人。","a":"沈阳市房地产公司"},{"q":"[第十三章 债务与债券] 45. 根据“2023年中国债券市场发行量占比”，指出公司信用类债券的主要构成。","a":"企业债、公司债、超短期融资券、中期票据等。"},{"q":"[第十三章 债务与债券] 46. 根据“新中国债券市场发展阶段”，指出1997年6月银行间债券市场成立的意义。","a":"标志着债券市场从场内交易转向场外交易为主，奠定了银行间市场作为主板市场的地位。"},{"q":"[第十三章 债务与债券] 47. 根据“中国债券市场发展阶段”，指出2017年进入哪个阶段？","a":"新时代发展阶段"},{"q":"[第十三章 债务与债券] 48. 案例分析：中国联通债券融资策略\n中国联通2010年后从银行贷款转向债券融资，发行超短期融资券37次、中期票据11次。结合章节内容，分析其选择债券融资的原因。","a":"债券融资成本低于银行贷款；中期票据可补充长期资金，优化债务结构；超短期融资券灵活性高，缓解短期流动性压力。\n中国债券市场的发展"},{"q":"[第十三章 债务与债券] 49. 案例分析：2019年中国联通500亿债券发行\n结合章节内容，分析该债券对中国联通5G发展的作用。","a":"提供长期稳定资金，支持网络建设；优化融资结构，降低对银行贷款依赖；提升市场信用形象，为后续融资奠定基础。\n中国债券市场的发展"},{"q":"[第十三章 债务与债券] 50. 案例分析：2020年中国联通5G共建共享\n结合债券融资，分析共建共享如何提升资金使用效率。","a":"减少重复投资，降低资本开支；通过债券融资补充现金流，实现合作共赢。\n中国债券市场的发展"},{"q":"[第十三章 债务与债券] 51. 案例分析：宝安转债转股失败的条款因素\n结合文档中宝安转债条款（转股价25元，股价跌至2.83元），分析转股失败的直接原因。","a":"转股价远高于市场股价，且未设置向下修正条款，导致持有人放弃转股。"},{"q":"[第十三章 债务与债券] 52. 案例分析：2023年中国资产证券化产品规模\n结合文档数据，说明资产证券化对盘活存量资产的作用。","a":"2023年存量规模3.43万亿元，通过将应收账款、租赁款等资产证券化，提高资产流动性，降低融资成本。"},{"q":"[第十三章 债务与债券] 53.面值1000元、票面利率8%、期限3年的零息债券，市场利率5%，计算发行价格。","a":"价格=1000/(1+5%)³≈863.84元"},{"q":"[第十三章 债务与债券] 54.概念辨析：通货膨胀指数化债券与固定利率债券","a":"通胀指数化债券本金/利息随CPI调整，规避通胀风险；固定利率债券利率不变，面临利率风险。"},{"q":"[第十三章 债务与债券] 55.通货膨胀指数化债券的本金调整依据是什么？（ ）\nA. 利率 B. CPI C. GDP D. 汇率","a":"B"},{"q":"[第十三章 债务与债券] 56.论述通货膨胀指数化债券对投资者的吸引力。","a":"本金随CPI调整，锁定实际收益；适合厌恶通胀风险的长期投资者（如养老金）；政府发行信用风险低。"},{"q":"[第十三章 债务与债券] 57. 概念辨析：可转换债券与普通公司债","a":"可转换债券嵌入转股权，持有人可按约定价格转为股票；普通公司债无转股权，到期还本付息。可转债利率低于普通公司债，融资成本更低。"},{"q":"[第十三章 债务与债券] 58. 概念辨析：可转换债券与永续债券的财务风险","a":"可转债转股后降低负债，永续债利息递延可能导致信用评级下调；可转债面临股价波动风险，永续债面临利率风险。\n永续债券"},{"q":"[第十三章 债务与债券] 59. 可转换债券的转换价格修正条款通常在（ ）时触发\nA. 股价上涨 B. 股价下跌 C. 利率上升 D. 利率下降","a":"B"},{"q":"[第十三章 债务与债券] 60. 某可转换债券面值100元，转换价格20元，当前股价25元，则转换价值为（ ）\nA. 100元 B. 125元 C. 80元 D. 无法计算","a":"B"},{"q":"[第十三章 债务与债券] 61.论述可转换债券的“债转股”机制对发行人和投资者的影响。","a":"对发行人：转股后降低负债，优化资本结构；避免现金偿付压力；但可能稀释股权。对投资者：兼具债性（固定利息）和股性（转股收益）；下行风险有限，上行收益潜力大。"},{"q":"[第十三章 债务与债券] 63. 概念辨析：永续债券与普通股","a":"永续债券无到期日，利息可递延，计入权益工具；普通股有投票权，股息不确定，属于股权融资。"},{"q":"[第十三章 债务与债券] 64. 概念辨析：商业银行次级债与混合资本债券","a":"次级债期限≥5年，清偿顺序在一般债务之后；混合资本债期限≥15年，可补充附属资本，清偿顺序在永续债之后。"},{"q":"[第十三章 债务与债券] 65. 永续债券计入所有者权益的条件是（ ）\nA. 无固定到期日 B. 利息可递延支付 C. 发行人有赎回权 D. 清偿顺序在股权之后","a":"B"},{"q":"[第十三章 债务与债券] 66. 2023年中国商业银行发行永续债的主要目的是（ ）\nA. 补充核心一级资本 B. 补充其他一级资本 C. 补充二级资本 D. 优化流动性","a":"B"},{"q":"[第十三章 债务与债券] 67.论述永续债券对商业银行补充资本的作用。","a":"永续债可计入其他一级资本，缓解核心一级资本压力；无需偿还本金，优化资产负债结构；利息可递延支付，增强财务灵活性。"},{"q":"[第十三章 债务与债券] 68.概念辨析：绿色债券与普通公司债","a":"绿色债券资金专款用于绿色项目，需满足环境评估标准；普通公司债资金用途无特殊限制。"},{"q":"[第十三章 债务与债券] 69.概念辨析：绿色债券与气候相关债券","a":"绿色债券是贴标债券，资金专门用于绿色项目；气候相关债券包括贴标和未贴标债券，后者未明确标注但实质用于气候项目。"},{"q":"[第十三章 债务与债券] 70. 2023年中国绿色债券发行量占全球的地位是（ ）\nA. 第二 B. 第一 C. 第三 D. 第四","a":"B"},{"q":"[第十三章 债务与债券] 71. 绿色债券的“双认证”机制不包括（ ）\nA. 资金用途认证 B. 环境效益认证 C. 信用评级认证 D. 第三方鉴证","a":"C"},{"q":"[第十三章 债务与债券] 72.比较研究：绿色债券与普通债券的信息披露要求","a":"绿色债券需披露资金用途、环境效益评估；普通债券仅需披露财务信息。"},{"q":"[第十三章 债务与债券] 73.概念辨析：附认股权证公司债与可转换债券","a":"附认股权证公司债中，权证与债券分离交易，行权后债券仍存续；可转债转股后债券注销，二者不可分离。\n可转换债券"},{"q":"[第十三章 债务与债券] 可转换债券\n74.概念辨析：可分离型与非分离型附认股权证公司债","a":"可分离型权证可单独交易，债券与权证存续期不同；非分离型权证不可单独交易，存续期与债券一致。"},{"q":"[第十三章 债务与债券] 2. 银行贷款和债券发行 D. 短期融资和长期融资","a":"A"},{"q":"[第十三章 债务与债券] 76. 附认股权证公司债的行权价通常（ ）发行时股价\nA. 低于 B. 等于 C. 高于 D. 无关联","a":"C"},{"q":"[第十三章 债务与债券] 77. 概念辨析：同业存单与短期融资券","a":"同业存单由存款类金融机构发行，面向同业投资者；短期融资券由非金融企业发行，面向全市场投资者。"},{"q":"[第十三章 债务与债券] 78. 概念辨析：资产支持证券与企业债","a":"资产支持证券以基础资产（如应收账款）现金流为偿付来源；企业债以企业整体信用为担保，无特定基础资产。"},{"q":"[第十三章 债务与债券] 2. 富时罗素WGBI指数 D. 标普500指数","a":"ABC"},{"q":"[第十三章 债务与债券] 80. 可转换债券的基本条款包括（ ）\nA. 转换价格 B. 赎回条款 C. 回售条款 D. 偿债基金条款","a":"ABC"},{"q":"[第十三章 债务与债券] 81. 比较研究：银行贷款与债券融资的信息不对称问题","a":"银行贷款通过贷前审查和贷后监管缓解信息不对称；债券融资依赖公开信息披露，投资者需自行评估风险。"},{"q":"[第十三章 债务与债券] 82. 比较研究：中期票据与企业债的发行主体差异","a":"中期票据由非金融企业发行；企业债由中央政府部门所属机构、国企发行。"},{"q":"[第十三章 债务与债券] 83. 比较研究：可转换债券与永续债券的财务风险","a":"可转债转股后降低负债，永续债利息递延可能导致信用评级下调；可转债面临股价波动风险，永续债面临利率风险。\n永续债券"},{"q":"[第十三章 债务与债券] 84. 某科技公司计划融资20亿元用于研发，信用评级AA+，设计两种新型债券融资方案并说明风险收益特征。","a":"方案1：发行可转换债券，利率低，转股后无需还本，但可能稀释股权；方案2：发行附认股权证公司债，两次融资机会，权证行权价需高于当前股价。\n附认股权证公司债"},{"q":"[第十三章 债务与债券] 85. 某地方政府融资平台需融资用于基础设施建设，设计两种符合政策的融资方案。","a":"方案1：发行地方政府债，享受利息免税；方案2：发行项目收益债，以项目收入偿债。\n中国债券市场的发展"},{"q":"[第十三章 债务与债券] 86. 某上市公司需融资10亿元，设计“债券+权证”分离交易方案。","a":"发行5亿元公司债（5年期，利率4%），同时发行5亿元认股权证（行权价15元/股，存续期2年），权证可单独上市交易。"},{"q":"[第十三章 债务与债券] 87. 某企业信用评级BBB，难以发行债券，推荐适合的债务融资工具并说明理由。","a":"推荐银行保证担保贷款，通过第三方企业担保提升信用，满足银行贷款条件。"},{"q":"[第十三章 债务与债券] 88. 某低碳企业计划发行绿色债券，设计资金用途监管方案。","a":"资金专项用于光伏电站建设；每季度披露项目进度和碳排放 reduction数据；由第三方机构出具绿色认证报告。"},{"q":"[第十三章 债务与债券] 89. 论述中国债券市场纳入全球三大指数的意义。","a":"提升国际投资者参与度，引入长期资金；推动人民币国际化；倒逼市场规则与国际接轨；增强中国金融市场全球影响力。"},{"q":"[第十三章 债务与债券] 90. 论述新型债券对中国金融市场创新的意义。","a":"丰富融资工具（如永续债补充资本）；提升市场包容性（绿色债支持环保）；促进利率市场化（浮动利率债参考SHIBOR）；增强国际竞争力（纳入全球指数）。"},{"q":"[第十三章 债务与债券] 91. 某企业发行面值1000元、票面利率5%、期限5年的可转换债券，转换价格20元。若当前股价25元，计算该债券的转换价值。","a":"转换价值=（1000/20）×25=1250元"},{"q":"[第十三章 债务与债券] 92. 某绿色债券发行规模5亿元，票面利率3%，募集资金用于风电项目，预计年减排CO₂ 2万吨。计算该债券的年度利息支出。","a":"利息支出=5亿×3%=1500万元"},{"q":"[第十三章 债务与债券] 93. 文献综述：中国债券市场国际化的关键政策节点","a":"2017年“债券通”启动；2019年纳入彭博指数；2020年纳入富时罗素指数；2021年取消QFII/RQFII额度限制。"},{"q":"[第十二章 财务建模与估值案例] 1. 简述相对估值法的四个基本步骤。","a":"步骤包括：①选取可比公司（行业、规模、盈利等相近）；②计算可比公司估值乘数（市盈率、市净率等）；③确定目标公司参考指标（均值或中位数）；④计算目标公司价值（乘数×对应财务指标）。"},{"q":"[第十二章 财务建模与估值案例] 2. 解释“估值乘数异常值”的含义及处理方法。","a":"异常值指因会计处理差异、一次性事件导致扭曲的乘数；处理方法：剔除异常值，或对财务数据进行正常化调整（如剥离非经常性损益）。"},{"q":"[第十二章 财务建模与估值案例] 2. 调整异常值 D. 确定目标公司价值","a":"A"},{"q":"[第十二章 财务建模与估值案例] 2. 资产规模一致 D. 上市地点相同","a":"B"},{"q":"[第十二章 财务建模与估值案例] 2. EV/EBITDA D. 市净率（P/B）","a":"A"},{"q":"[第十二章 财务建模与估值案例] 2. 调整其财务数据后再计算 D. 用中位数替代均值","a":"C"},{"q":"[第十二章 财务建模与估值案例] 2. 忽略公司成长性 D. 无法应用于非上市公司","a":"B"},{"q":"[第十二章 财务建模与估值案例] 1. 选取可比公司时需考虑的因素包括（ ）\nA. 行业分类 B. 盈利能力 C. 资本结构 D. 市场环境","a":"ABCD"},{"q":"[第十二章 财务建模与估值案例] 2. 通策医疗案例中使用的估值乘数有（ ）\nA. 市盈率 B. 市净率 C. 市销率 D. EV/EBITDA","a":"ABCD"},{"q":"[第十二章 财务建模与估值案例] 2. 行业周期性波动 D. 公司特有竞争优势","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 问题：用市盈率法和市净率法计算目标公司股权价值，并分析差异原因。","a":"市盈率法：5000万×20=10亿元；市净率法：2亿×3=6亿元；差异原因：市盈率反映盈利预期，市净率反映资产规模，适用于不同行业特性（如高成长vs重资产）。"},{"q":"[第十二章 财务建模与估值案例] 1.比较市盈率（P/E）与EV/EBITDA乘数的适用场景差异。","a":"P/E适用于盈利稳定的成熟企业，受资本结构影响；EV/EBITDA适用于高负债、高折旧企业，剔除财务杠杆和会计政策影响。"},{"q":"[第十二章 财务建模与估值案例] 3. 列举财务建模中历史数据的主要来源。","a":"来源包括：上市公司公告（年报、季报）、巨潮资讯网、商业数据库（Wind、CSMAR）、招股说明书、行业协会报告。"},{"q":"[第十二章 财务建模与估值案例] 4. 简述资产负债表重构中“融资缺口”科目的作用。","a":"融资缺口是短期借款的配平项，用于平衡资产负债表，反映现金不足时的短期融资需求，历史数据假设为0。"},{"q":"[第十二章 财务建模与估值案例] 6. 下列哪项不属于财务报表重构的方法？（ ）\nA. 科目合并 B. 顺序调换 C. 数据删除 D. 科目拆分","a":"C"},{"q":"[第十二章 财务建模与估值案例] 2. 属于非核心业务损益 D. 会计处理存在差异","a":"A"},{"q":"[第十二章 财务建模与估值案例] 2. 应付账款+预收款项 D. 长期借款+应付债券","a":"B"},{"q":"[第十二章 财务建模与估值案例] 2. 提高数据准确性 D. 符合会计准则要求","a":"B"},{"q":"[第十二章 财务建模与估值案例] 4. 利润表重构时需调整的项目有（ ）\nA. 剥离折旧摊销 B. 计算EBITDA C. 合并非经常性损益 D. 调整所得税费用","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 2. 增加融资缺口科目 D. 拆分核心与非核心资产","a":"ABCD"},{"q":"[第十二章 财务建模与估值案例] 5. 简述财务预测模型的四步流程。","a":"流程包括：①预测利润表（从营业收入开始）；②预测资产负债表（除配平项）；③编制现金流量表；④计算融资缺口和货币资金，配平资产负债表。"},{"q":"[第十二章 财务建模与估值案例] 6. 解释BASE法则在固定资产预测中的应用。","a":"BASE法则：期末固定资产=期初固定资产+购建-折旧；用于存量科目预测，需假设购建与收入比例、折旧率。"},{"q":"[第十二章 财务建模与估值案例] 2. 管理层预测 D. 以上均可","a":"D"},{"q":"[第十二章 财务建模与估值案例] 4. 流动资产→长期资产→流动负债→长期负债","a":"B"},{"q":"[第十二章 财务建模与估值案例] 2. 总资产-总负债 D. 货币资金+交易性金融资产","a":"A"},{"q":"[第十二章 财务建模与估值案例] 2. 股本+资本公积 D. 少数股东损益+归属于母公司净利润","a":"B"},{"q":"[第十二章 财务建模与估值案例] 2. 资产负债表科目变动 D. 自由现金流","a":"C"},{"q":"[第十二章 财务建模与估值案例] 2. 融资缺口=所需现金-（期初现金+净现金流） D. 以上均错","a":"C"},{"q":"[第十二章 财务建模与估值案例] 6. 利润表预测的步骤包括（ ）\nA. 预测营业收入 B. 计算EBITDA C. 预测非经常性损益 D. 调整少数股东损益","a":"ABCD"},{"q":"[第十二章 财务建模与估值案例] 2. 折旧率 D. 期初固定资产余额","a":"BCD"},{"q":"[第十二章 财务建模与估值案例] 2. 净利润影响留存收益 D. 融资缺口依赖现金流量表","a":"AB"},{"q":"[第十二章 财务建模与估值案例] 9. 营运资金预测的假设方法包括（ ）\nA. 与营业收入比例 B. 周转天数 C. 历史均值 D. 管理层预测","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 问题：预测2024年营业成本、销售费用及EBITDA。","a":"营业成本=1亿×(1+10%)×(1-30%)=7700万元；销售费用=1.1亿×5%=550万元；EBITDA=1.1亿-7700万-550万=2750万元。"},{"q":"[第十二章 财务建模与估值案例] 问题：计算融资缺口及期末货币资金。","a":"净现金流= -50-30=-80万元；融资缺口=80-(100-80)=60万元；期末货币资金=80万元。"},{"q":"[第十二章 财务建模与估值案例] 7. 写出无杠杆自由现金流（FCF）的计算公式。","a":"FCF=EBIT-调整的所得税+折旧+摊销-营运资金增加+长期经营性负债增加-固定资产购建-无形资产购建。"},{"q":"[第十二章 财务建模与估值案例] 8. 解释Gordon增长模型计算终值的前提条件。","a":"前提：公司进入稳定增长阶段，增长率g<WACC，现金流永续增长。"},{"q":"[第十二章 财务建模与估值案例] 2. 终值计算中提高增长率 D. 调整的所得税=EBIT×税率","a":"B"},{"q":"[第十二章 财务建模与估值案例] 2. 无杠杆资本成本（rU） D. 债务成本（rD）","a":"C"},{"q":"[第十二章 财务建模与估值案例] 2. FTE不考虑财务杠杆 D. APV使用WACC贴现","a":"A"},{"q":"[第十二章 财务建模与估值案例] 19. 某项目FCF=1000万元，WACC=10%，永续增长g=3%，终值为（ ）\nA. 10000万元 B. 14285.7万元 C. 15000万元 D. 16666.7万元","a":"B"},{"q":"[第十二章 财务建模与估值案例] 2. 折旧年限 D. 税率","a":"B"},{"q":"[第十二章 财务建模与估值案例] 4. EV=股权价值+少数股东权益+债务-非核心资产","a":"A"},{"q":"[第十二章 财务建模与估值案例] 22. APV法下，税盾现值的贴现率是（ ）\nA. rD B. rE C. WACC D. rU","a":"D"},{"q":"[第十二章 财务建模与估值案例] 10. 现金流贴现模型的步骤包括（ ）\nA. 计算FCF B. 确定贴现率 C. 计算终值 D. 调整非核心资产","a":"ABCD"},{"q":"[第十二章 财务建模与估值案例] 11. WACC计算需用到的参数有（ ）\nA. 债务成本 B. 权益成本 C. 负债权益比 D. 税率","a":"ABCD"},{"q":"[第十二章 财务建模与估值案例] 2. 现金流预测相同 D. 终值计算方法一致","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 13. 影响终值计算的因素有（ ）\nA. 最后一期FCF B. WACC C. 永续增长率g D. 预测期长度","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 2. 剔除利息税盾 D. 包含非核心资产损益税","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 问题：若2023年固定资产购建增加100万元，FCF如何变化？","a":"FCF减少100万元（因固定资产购建为现金流出项）。"},{"q":"[第十二章 财务建模与估值案例] 问题：当WACC=13.12%，g=2.51%时，内含股价为30.96元，解释WACC上升对股价的影响。","a":"贴现率上升导致现值下降，股价降低。"},{"q":"[第十二章 财务建模与估值案例] 问题：两种方法结果差异的原因可能是什么？","a":"税盾贴现率假设不同（APV法税盾贴现率为无杠杆资本成本rU，WACC法通过税后债务成本间接反映税盾）；债务政策假设不同（APV适用于固定债务，WACC适用于固定负债比）。"},{"q":"[第十二章 财务建模与估值案例] 问题：当rU=13.13%，g=3.01%时，内含股价为31.96元，与WACC法结果差异<0.1元，说明原因。","a":"假设条件一致（固定负债比、税盾贴现率=rU），两种方法理论上应一致。"},{"q":"[第十二章 财务建模与估值案例] 问题：终值占比过高的风险是什么？","a":"永续增长率g或贴现率假设误差对估值结果影响显著，需延长预测期至稳定阶段。"},{"q":"[第十二章 财务建模与估值案例] 问题：计算内含股价并评价估值合理性。","a":"终值=897×(1+2.51%)/(10%-2.51%)≈12426万元；企业价值=预测期现值+终值现值≈7738万元；股权价值=7738+4182.07×1.5-1883.29-317.48≈12836万元；股价=12836/320.64≈40.03元；当前股价39.37元接近估值，合理。"},{"q":"[第十二章 财务建模与估值案例] 问题：计算企业价值并说明预测期选择的重要性。","a":"预测期现值=100/1.12+120/1.12²+150/1.12³≈291万元；终值=150×1.03/(12%-3%)≈1717万元；企业价值≈291+1717/1.12³≈1536万元；预测期过短会导致终值占比过高，需覆盖成长期。"},{"q":"[第十二章 财务建模与估值案例] 问题：计算企业价值并分析财务困境成本的影响。","a":"VL=10000+2000-500=11500万元；财务困境成本降低企业价值，高杠杆时需考虑。"},{"q":"[第十二章 财务建模与估值案例] 1. 论述绝对估值法中“调整的所得税”与利润表“所得税费用”的三大区别。","a":"区别：①调整的所得税不含递延所得税，为现金缴纳部分；②剔除利息税盾影响，基于EBIT计算；③不包含非核心资产损益的税。"},{"q":"[第十二章 财务建模与估值案例] 2. 分析WACC、APV、FTE三种方法结果一致性的前提条件。","a":"前提：①固定负债比（WACC假设）；②税盾贴现率=rU（APV假设）；③现金流预测一致；④无财务困境成本。"},{"q":"[第十二章 财务建模与估值案例] 3. 为什么说“FCF折现的是企业价值而非股权价值”？","a":"FCF是支付给所有出资人的现金流（债权+股权），需扣除债务价值和少数股东权益后得到股权价值。"},{"q":"[第十二章 财务建模与估值案例] 4. 论述敏感性分析在估值中的作用。","a":"作用：①揭示关键假设（如WACC、g）对估值的影响；②提供合理估值区间；③降低单一假设导致的决策风险。"},{"q":"[第十二章 财务建模与估值案例] 2. 比较WACC法与APV法在税盾处理上的差异。","a":"WACC通过税后债务成本间接反映税盾；APV直接计算税盾现值并加总到无杠杆价值，更灵活处理动态债务。"},{"q":"[第十二章 财务建模与估值案例] 3. 对比相对估值法与绝对估值法的适用场景。","a":"相对估值法适用于市场活跃、可比公司多的成熟企业；绝对估值法适用于高成长、现金流可预测的企业，不受市场情绪影响。"},{"q":"[第十二章 财务建模与估值案例] 9. 简述绝对估值法的四个优点。","a":"优点：①基于未来现金流，无会计失真；②透视商业模式与价值驱动因素；③体现战略对价值的影响；④受市场短期波动影响小。"},{"q":"[第十二章 财务建模与估值案例] 10. 列举绝对估值法的三个局限性。","a":"局限性：①预测复杂，主观假设多；②终值占比高，不确定性大；③折现率测定困难。"},{"q":"[第十二章 财务建模与估值案例] 2. 资产重置成本 D. 历史业绩均值","a":"B"},{"q":"[第十二章 财务建模与估值案例] 2. 操作复杂 D. 对折现率敏感","a":"A"},{"q":"[第十二章 财务建模与估值案例] 2. 是否考虑财务杠杆 D. 是否调整非经常性损益","a":"A"},{"q":"[第十二章 财务建模与估值案例] 2. 折现率合理 D. 可比公司存在","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 2. 多情景分析 D. 使用行业平均折现率","a":"ABC"},{"q":"[第十二章 财务建模与估值案例] 2. 管理层预测偏差 D. 市场利率波动","a":"ABCD"},{"q":"[第十二章 财务建模与估值案例] 5. 论述绝对估值法在初创公司估值中的局限性及应对措施。","a":"局限性：现金流高度不确定、缺乏历史数据、难以进入稳定期；措施：采用情景分析（乐观/悲观）、缩短预测期、使用行业可比增长率。"},{"q":"[第十二章 财务建模与估值案例] 6. 结合案例说明“绝对估值法结果与市场价格差异”的原因。","a":"原因：①市场情绪（高估/低估）；②假设差异（增长率、折现率）；③信息不对称（未公开数据影响预测）。"},{"q":"[第十二章 财务建模与估值案例] 任务：设计分阶段绝对估值方案。","a":"方案：①前3年详细预测FCF；②第4年起用永续增长模型；③敏感性分析g（1%-4%）和rU（12%-15%）；④对比APV与WACC结果。"},{"q":"[第十二章 财务建模与估值案例] 任务：设计税盾计算方案。","a":"方案：①分币种计算利息税盾（利息×当地税率）；②统一折现率（rU）折算为人民币现值；③汇总各币种税盾现值。"},{"q":"[第十二章 财务建模与估值案例] 1. 题目：综述《Valuation》（Koller et al.）中关于终值计算的改进方法。","a":"改进方法：①两阶段增长模型（高增长+稳定增长）；②退出乘数法（可比EV/EBITDA）；③考虑竞争均衡理论调整资本支出。"},{"q":"[第十二章 财务建模与估值案例] 2. 题目：总结国内学者对APV法在民营企业估值中适用性的研究结论。","a":"结论：APV法更适合高杠杆、债务结构复杂的民营企业，可灵活处理非经常性税盾和政府补贴。"},{"q":"[第十四章 股权融资] 2. 长期持有企业股权不退出 D. 通过上市或出售获利","a":"C"},{"q":"[第十四章 股权融资] 4. 某企业处于初创期，仅有产品原型和少量用户，此时适合的融资方式是（ ）\nA. 天使投资 B. A轮融资 C. B轮融资 D. C轮融资","a":"A"},{"q":"[第十四章 股权融资] 5. 风险资本最偏好的退出方式是（ ）\nA. 并购 B. IPO C. 新三板挂牌 D. 股权回购","a":"B"},{"q":"[第十四章 股权融资] 6. 风险资本的退出渠道中，占比最高的是（ ）\nA. 并购 B. IPO C. 新三板 D. 回购","a":"B"},{"q":"[第十四章 股权融资] 7. 私募股权机构（PE）通常进入的轮次是（ ）\nA. 天使轮 B. A轮 C. B轮 D. 种子轮","a":"C"},{"q":"[第十四章 股权融资] 8. 新三板退出的主要作用是（ ）\nA. 实现高回报 B. 增加股权流动性 C. 快速套现 D. 规避监管","a":"B"},{"q":"[第十四章 股权融资] 9. 风险资本的主要组织形式是（ ）\nA. 有限合伙制 B. 公司制 C. 信托制 D. 个体制","a":"A"},{"q":"[第十四章 股权融资] 10. 天使投资人的典型特征是（ ）\nA. 专业投资机构 B. 财务自由的个人 C. 银行 D. 政府基金","a":"B"},{"q":"[第十四章 股权融资] 11. 以下哪种退出方式能为风险资本带来最高回报？（ ）\nA. IPO B. 并购 C. 新三板 D. 管理层回购","a":"A"},{"q":"[第十四章 股权融资] 2. 长期持有股权 D. 通过上市或并购退出","a":"ABD"},{"q":"[第十四章 股权融资] 39. 风险资本的积极角色包括（ ）\nA. 提供管理建议 B. 派遣董事 C. 参与日常经营 D. 推动上市","a":"ABD"},{"q":"[第十四章 股权融资] 40. 风险资本退出的渠道包括（ ）\nA. IPO B. 并购 C. 股权转让 D. 破产清算","a":"ABC"},{"q":"[第十四章 股权融资] 6. 某科技初创企业已完成产品开发，用户数突破10万，但尚未盈利。创始人计划融资用于市场扩张，应选择哪种风险资本类型？说明理由。","a":"应选择A轮融资。理由：企业产品成熟、有用户基础但未盈利，符合A轮融资“产品趋于成熟、盈利模式完整但可能亏损”的特征，资金通常来自专业VC机构，规模1000万\\~1亿元。"},{"q":"[第十四章 股权融资] 7. 结合腾讯早期融资案例，说明风险资本对初创企业的作用。","a":"腾讯在资金短缺时通过天使投资（刘晓松200万）和VC（IDGVC、盈科数码220万美元）渡过难关，风险资本不仅提供资金，还带来管理经验和资源，帮助企业在互联网泡沫期存活并成长为巨头。"},{"q":"[第十四章 股权融资] 8. 某初创企业完成天使轮融资500万元，1年后用户数突破100万但仍亏损，下一步应选择A轮还是B轮融资？说明理由。","a":"应选择A轮融资。理由：产品成熟、用户规模达标但未盈利，符合A轮“产品趋于成熟、盈利模式完整但可能亏损”的特征，资金用于市场扩张。"},{"q":"[第十四章 股权融资] 9. 某创投机构投资的企业已盈利但未达IPO条件，应选择哪种退出方式？说明理由。","a":"选择并购退出。理由：企业盈利稳定但规模不足，并购可快速实现退出，且避免IPO的高门槛和长周期。"},{"q":"[第十四章 股权融资] 17. 根据图14-1（2011-2024年风险资本投资轮次资金分布），以下哪个轮次融资额最高？（ ）\nA. 天使轮 B. A轮 C. B轮 D. 上市定增","a":"D"},{"q":"[第十四章 股权融资] 18. 分析图14-3（风险资本退出渠道），说明IPO作为退出方式的优势。","a":"IPO能为风险资本带来最大回报，因上市后股权流动性高，可通过二级市场高价套现；且IPO企业市场认可度高，提升创投机构声誉。"},{"q":"[第十四章 股权融资] 19. 根据图14-2，指出2015-2020年风险资本投资规模的变化趋势及原因。","a":"趋势：持续增长。原因：移动互联网技术突破，创投聚焦高新企业（如美团、大众点评），政策支持创新创业。"},{"q":"[第十四章 股权融资] 71.为什么IPO是风险资本最偏好的退出方式？","a":"IPO能实现股权高溢价套现，平均回报倍数高于并购；提升企业知名度，便于后续融资；为创投机构树立品牌形象，吸引更多资金。"},{"q":"[第十四章 股权融资] 80.某初创企业完成B轮融资后计划3年内上市，设计风险资本退出路径。","a":"路径1：C轮融资后启动IPO，通过公开市场退出；路径2：若IPO条件不足，选择被行业龙头并购，实现股权转让退出。"},{"q":"[第十四章 股权融资] 2. 审批制→核准制→注册制 D. 注册制→核准制→审批制","a":"C"},{"q":"[第十四章 股权融资] 10. 科创板上市企业的行业定位不包括（ ）\nA. 新一代信息技术 B. 高端装备 C. 房地产 D. 生物医药","a":"C"},{"q":"[第十四章 股权融资] 2. 发行价等于首日收盘价 D. 发行价与首日收盘价无关","a":"B"},{"q":"[第十四章 股权融资] 12. 某公司发行新股后，若项目NPV为正，股价会（ ）\nA. 上涨 B. 下跌 C. 不变 D. 无法确定","a":"A"},{"q":"[第十四章 股权融资] 13. 截至2023年，在美上市的中国公司数量最多的交易所是（ ）\nA. 纽交所 B. 纳斯达克 C. 伦敦证交所 D. 港交所","a":"B"},{"q":"[第十四章 股权融资] 14. 配股价格通常（ ）市场价\nA. 高于 B. 低于 C. 等于 D. 无关","a":"B"},{"q":"[第十四章 股权融资] 15. 注册制下，证监会的核心职责是（ ）\nA. 审核企业盈利能力 B. 审查信息披露完整性 C. 确定发行价格 D. 批准上市额度","a":"B"},{"q":"[第十四章 股权融资] 16. 以下哪种情况会导致股价稀释？（ ）\nA. 投资NPV为正的项目 B. 投资NPV为负的项目 C. 配股 D. 定向增发","a":"B"},{"q":"[第十四章 股权融资] 20. 我国创业板注册制的企业定位包括（ ）\nA. 创新型 B. 成长型 C. 成熟型 D. 服务国家战略","a":"AB"},{"q":"[第十四章 股权融资] 21. 绿鞋机制的作用有（ ）\nA. 稳定股价 B. 超额配售15%股份 C. 降低承销风险 D. 提高发行价","a":"ABC"},{"q":"[第十四章 股权融资] 22. 在美股上市的中国公司优势有（ ）\nA. 融资规模大 B. 上市周期短 C. 监管严格 D. 国际知名度高","a":"ABD"},{"q":"[第十四章 股权融资] 23. 注册制下的信息披露要求包括（ ）\nA. 真实性 B. 准确性 C. 完整性 D. 及时性","a":"ABCD"},{"q":"[第十四章 股权融资] 24. 投资银行在IPO中的角色包括（ ）\nA. 承销股票 B. 确定发行价 C. 撰写招股书 D. 稳定股价","a":"ABC"},{"q":"[第十四章 股权融资] 25. IPO抑价的原因包括（ ）\nA. 赢者诅咒 B. 投资者非理性 C. 投行买方垄断 D. 发行成本高","a":"ABC"},{"q":"[第十四章 股权融资] 12. 论述IPO抑价的三大理论解释。","a":"（1）赢者诅咒假说：无信息投资者面临逆向选择，需低价吸引参与；（2）买方垄断假说：投行利用信息优势压低发行价降低风险；（3）投资者非理性假说：热销期投资者过度乐观推高首日价格。"},{"q":"[第十四章 股权融资] 13. 论述注册制改革对中国资本市场的意义。","a":"注册制强调信息披露，提高审核效率，降低企业上市门槛，支持科技创新企业融资；促进市场市场化定价，提升资源配置效率。"},{"q":"[第十四章 股权融资] 14. 绿鞋机制如何稳定新股上市后的股价？","a":"若股价低于发行价，承销商以超额发售资金从二级市场买入股票分配给投资者；若股价高于发行价，要求发行人增发15%股份，从而平抑股价波动。"},{"q":"[第十四章 股权融资] 15. 简述IPO长期弱势现象的主要理论解释。","a":"（1）机会之窗假说：企业在股价高估时上市；（2）盈余管理假说：上市前美化业绩，后期回归真实水平；（3）投资者过度乐观假说：市场对成长性过度预期，后期反转。"},{"q":"[第十四章 股权融资] 64. 某生物科技公司未盈利但研发投入高，计划上市融资，应选择哪个板块？说明理由。","a":"选择科创板。理由：科创板允许未盈利企业上市，重点支持生物医药等高新技术产业，符合“市值+营收+研发投入”的上市标准。"},{"q":"[第十四章 股权融资] 65. 某公司在港股上市后计划回归A股，应选择哪个板块？说明理由。","a":"选择科创板或创业板。理由：两者均支持红筹企业回归，且实行注册制，审核效率高，适合科技型企业。"},{"q":"[第十四章 股权融资] 39.结合阿里巴巴美股上市案例，分析中资企业海外上市的动机。","a":"海外上市时间成本低（6-12个月）、条件宽松（无连续盈利要求）；融资规模大（全球投资者参与）；提升国际知名度，便于拓展海外业务。"},{"q":"[第十四章 股权融资] 40.拼多多在纳斯达克上市的优势是什么？","a":"纳斯达克对科技企业包容性强，允许未盈利企业上市；融资规模大（2018年募资16.3亿美元）；国际投资者基础广，便于后续增发融资。"},{"q":"[第十四章 股权融资] 22. 根据图14-4（近20年IPO数量及融资额），指出2008年IPO市场波动的原因。","a":"2008年因股权分置改革IPO暂停一年，导致当年上市数量和融资额显著下降。"},{"q":"[第十四章 股权融资] 23. 根据表14-2，比较科创板与主板上市的财务指标差异（至少2点）。","a":"（1）科创板允许未盈利企业上市（市值+营收指标），主板要求连续3年盈利且累计净利润超3000万元；（2）科创板市值门槛最低10亿元，主板无市值要求但需股本总额≥3000万元。"},{"q":"[第十四章 股权融资] 36. 比较A股与港股上市条件的差异","a":"A股主板要求连续3年盈利且累计净利润超3000万元，股本总额≥3000万元；港股允许未盈利生物科技公司上市，采用“市值+营收/现金流”多套标准，无连续盈利要求，更侧重业务前景。"},{"q":"[第十四章 股权融资] 37. 比较中企在美股与港股上市的差异","a":"美股融资规模更大（如阿里巴巴募资250亿美元），但监管严格（需遵守萨班斯法案）；港股与内地市场联动性强，文化差异小，上市成本较低，适合红筹企业回归。"},{"q":"[第十四章 股权融资] 38. 阿里巴巴美股上市案例","a":"阿里巴巴2014年选择纽交所上市，融资250亿美元创纪录，原因包括：美股允许同股不同权架构，契合创始人控制权需求；全球投资者基础广，便于后续融资；提升国际品牌影响力，支持海外业务扩张。"},{"q":"[第十四章 股权融资] 41. 公开增发与定向增发的定价差异","a":"公开增发价格不低于前20日均价或前1日均价；定向增发价格不低于基准日前20日均价的90%，定价更灵活，且仅向特定机构投资者发行。"},{"q":"[第十四章 股权融资] 42. 配股与公开增发的对象差异","a":"配股对象为现有股东（按持股比例配售，如10配3）；公开增发对象为社会公众，任何投资者均可认购，需满足更严格的财务指标（如最近3年连续盈利）。"},{"q":"[第十四章 股权融资] 42. 某公司总股本1亿股，股价20元，拟公开增发2000万股，发行价不低于前20日均价18元，最低募资额为（ ）\nA. 3.6亿元 B. 4亿元 C. 3.2亿元 D. 2亿元","a":"A"},{"q":"[第十四章 股权融资] 43. 定向增发的发行对象数量不得超过（ ）\nA. 10名 B. 20名 C. 35名 D. 50名","a":"C"},{"q":"[第十四章 股权融资] 44. 配股价格通常（ ）市场价\nA. 高于 B. 低于 C. 等于 D. 无关","a":"B"},{"q":"[第十四章 股权融资] 50. 配股对股东的影响包括（ ）\nA. 可选择认购或出售权利 B. 股价除权后可能下降\nC. 所有权比例可能稀释 D. 必须参与配股","a":"ABC"},{"q":"[第十四章 股权融资] 51. 定向增发的优势包括（ ）\nA. 融资成本低 B. 审批快 C. 不稀释股权 D. 锁定期灵活","a":"AB"},{"q":"[第十四章 股权融资] 23. 某公司股价10元，拟定向增发募资10亿元，基准日前20日均价为12元，发行价格区间及所需发行数量为（ ）","a":"发行价不低于12×90%=10.8元；发行数量=10亿÷10.8≈9259万股（向上取整）。"},{"q":"[第十四章 股权融资] 24. 招商银行2013年配股案例：股东持有1000股，配股比例10配1.74股，认购价9.29元，需投入资金及配股后持股数为（ ）","a":"可配股数=1000×1.74/10=174股；投入资金=174×9.29≈1616.46元；配股后持股数=1000+174=1174股。"},{"q":"[第十四章 股权融资] 25. 某公司总股本1亿股，股价20元，拟公开增发2000万股，发行价不低于前20日均价18元，最低募资额及增发后总股本为（ ）","a":"最低募资额=2000万×18=3.6亿元；增发后总股本=1亿+2000万=1.2亿股。"},{"q":"[第十四章 股权融资] 26. 某公司定向增发基准日前20日均价20元，发行价下限及募资10亿元最少发行股数为（ ）","a":"发行价下限=20×90%=18元；最少发行股数=10亿÷18≈5555.56万股（向上取整为5556万股）。"},{"q":"[第十四章 股权融资] 27. 某公司总股本5000万股，股价15元，拟配股募资3000万元，认购价10元，配股比例为（ ）","a":"新股数量=3000万÷10=300万股；配股比例=5000万÷300万≈16.67股配1股。"},{"q":"[第十四章 股权融资] 66.某公司2023年定向增发募资10亿元，锁定期12个月，2024年股价上涨50%，机构投资者退出策略为（ ）","a":"机构投资者可在锁定期结束后通过二级市场减持，或通过大宗交易转让；股价上涨50%提供了较高的套现收益，符合“低价认购、高价退出”的逻辑。"},{"q":"[第十四章 股权融资] 49. 某上市公司市值50亿元，需快速融资10亿元用于并购，选择定向增发还是公开增发？理由是（ ）","a":"选择定向增发。理由：定向增发审批程序简单（无需公开披露详细信息）、发行周期短（3-6个月），且向机构投资者发行（如私募股权基金），锁定期12个月，适合快速融资需求。"},{"q":"[第十四章 股权融资] 50. 某股东持有1000股股票，公司配股比例10配3，认购价8元，市价10元，若放弃配股，权益变化为（ ）","a":"权益受损。除权价=（10×10+3×8）/13≈9.54元；放弃配股后市值=1000×9.54=9540元，原市值10000元，损失460元。"},{"q":"[第十四章 股权融资] 51. 某公司公开增发后股价下跌，可能的原因是（ ）","a":"（1）投资者认为项目NPV为负，导致公司价值下降；（2）管理层被认为在股价高估时增发，传递负面信号；（3）发行规模过大，市场供需失衡。"},{"q":"[第十四章 股权融资] 84. 定向增发如何促进上市公司良性发展？","a":"定向增发可引入战略投资者，带来技术、渠道等资源；通过并购优质资产提升盈利能力；优化股权结构，降低股权集中度；融资成本低于公开增发，且避免对二级市场股价冲击。"},{"q":"[第十四章 股权融资] 52. 所有权比例稀释与股价稀释的关系","a":"所有权比例稀释是因新股发行导致持股比例下降（可通过配股维持）；股价稀释是因项目NPV为负导致股价下跌，直接损害股东财富，与持股比例无关。"},{"q":"[第十四章 股权融资] 53. 账面价值稀释与股价稀释的本质区别","a":"账面价值稀释是每股净资产下降（会计指标），不影响市场价值；股价稀释是公司整体价值下降，导致股东财富缩水，与项目NPV直接相关。"},{"q":"[第十四章 股权融资] 54. 股东权益稀释中暂时性与永久性类型的划分","a":"每股收益稀释是暂时性的（长期因项目盈利恢复）；股价稀释是永久性的（NPV为负时）；所有权比例稀释可通过配股避免，账面价值稀释不影响股东财富。"},{"q":"[第十四章 股权融资] 25. 某公司发行新股后所有权比例稀释，但股价因项目NPV为正上升，股东财富（ ）\nA. 增加 B. 减少 C. 不变 D. 无法判断","a":"A"},{"q":"[第十四章 股权融资] 26. 所有权比例稀释的根本原因是（ ）\nA. 发行新股 B. 股价下跌 C. 项目亏损 D. 分红减少","a":"A"},{"q":"[第十四章 股权融资] 27. 某公司发行新股后，若项目NPV为正，股价会（ ）\nA. 上涨 B. 下跌 C. 不变 D. 无法确定","a":"A"},{"q":"[第十四章 股权融资] 28. 以下哪种情况会导致股价稀释？（ ）\nA. 投资NPV为正的项目 B. 投资NPV为负的项目 C. 配股 D. 定向增发","a":"B"},{"q":"[第十四章 股权融资] 26. 公司初始股价5元，发行80万股募资400万投资NPV=0的项目，初始每股账面价值10元，发行后每股账面价值为（ ）","a":"初始账面价值=2000万（200万股×10元）；发行后总股数=280万股；每股账面价值=（2000万+400万）/280万≈8.57元。"},{"q":"[第十四章 股权融资] 27. 某公司初始股价8元，发行500万股募资4000万元投资NPV=2000万元的项目，发行后股价为（ ）","a":"发行后公司价值=初始市值（8×2000万）+募资4000万+NPV 2000万=1.6亿+6000万=2.2亿元；股价=2.2亿÷（2000万+500万）=8.8元。"},{"q":"[第十四章 股权融资] 28. 公司初始每股收益1元，发行50万股新股后总股本250万股，新项目首年净利润200万元，稀释后EPS为（ ）","a":"稀释后EPS=200万÷250万=0.8元。"},{"q":"[第十四章 股权融资] 29. 某公司初始市值1000万元，发行200万股募资800万元，项目NPV=-200万元，发行后股价为（ ）","a":"发行后公司价值=1000万+800万-200万=1600万元；股价=1600万÷（200万+200万）=4元。"},{"q":"[第十四章 股权融资] 69.某公司股价10元，账面价值8元，发行100万股募资1000万元投资NPV=500万元的项目，每股账面价值和股价变化为（ ）","a":"每股账面价值从8元升至（8×200万+1000万）/300万=10元；股价因NPV为正上涨（具体金额需结合估值模型，但肯定高于10元）。"},{"q":"[第十四章 股权融资] 43.为什么说只有股价稀释对股东利益有实质影响？","a":"所有权比例稀释可通过配股维持；账面价值稀释仅反映会计指标，与市场价值无关；每股收益稀释短期存在，但长期可通过项目盈利恢复；股价稀释直接导致股东财富减少（NPV为负时），是唯一不可逆的损害。"},{"q":"[第十章 股利政策] 1. 简述公司发放现金股利与股票股利的核心区别。","a":"现金股利以现金支付，导致公司现金流减少，总股本不变；股票股利（送股/转股）以股票形式支付，无现金流流出，总股本增加。"},{"q":"[第十章 股利政策] 2. 股票回购的两种主要方式及对公司总股本的影响。","a":"方式：集中竞价回购、要约回购；影响：回购并注销股票会减少总股本。"},{"q":"[第十章 股利政策] 3. 简述现金股利的信号传递效应及其市场反应。","a":"持续稳定的现金股利传递公司盈利稳定、前景乐观的信号，通常导致股价上涨；股利减少或停发则传递负面信号，股价下跌。"},{"q":"[第十章 股利政策] 1. 下列股利形式中，会导致公司现金流出的是（ ）\nA. 送股 B. 转股 C. 现金股利 D. 股票股利","a":"C"},{"q":"[第十章 股利政策] 2. 股票股利中的“转股”资金来源是（ ）\nA. 未分配利润 B. 资本公积 C. 留存收益 D. 应付股利","a":"B"},{"q":"[第十章 股利政策] 2. 调整股价以反映股利派发 D. 登记股东持股信息","a":"C"},{"q":"[第十章 股利政策] 4. 公司以集中竞价方式回购股票的主要目的是（ ）\nA. 减少注册资本 B. 实施股权激励 C. 维护股价稳定 D. 优化资本结构","a":"C"},{"q":"[第十章 股利政策] 5. 现金股利宣告后股价通常上涨，主要因为（ ）\nA. 现金流增加 B. 信号传递效应 C. 税负降低 D. 股本减少","a":"B"},{"q":"[第十章 股利政策] 2. 减少流通股供给 D. 管理层对未来盈利信心不足","a":"D"},{"q":"[第十章 股利政策] 7. 股票股利与股票分割的共同点是（ ）\nA. 均需支付现金 B. 均增加总股本 C. 均改变股东权益结构 D. 均需缴纳个人所得税","a":"B"},{"q":"[第十章 股利政策] 8. 某公司股价20元，每股派发现金股利2元，除息后股价理论值为（ ）\nA. 18元 B. 20元 C. 22元 D. 19元","a":"A"},{"q":"[第十章 股利政策] 9. 下列哪项不属于股票回购的资金来源（ ）\nA. 未分配利润 B. 发行债券融资 C. 资本公积 D. 银行贷款","a":"C"},{"q":"[第十章 股利政策] 2. 回购金额超过市值10% D. 转股比例高于送股比例","a":"A"},{"q":"[第十章 股利政策] 1.公司发放股利的流程包括（ ）\nA. 董事会提出预案 B. 股东大会表决通过 C. 确定股权登记日 D. 除权除息日支付股利","a":"ABCD"},{"q":"[第十章 股利政策] 2.下列关于股票回购的说法正确的有（ ）\nA. 可用于减少注册资本 B. 可用于股权激励 C. 视同现金分红 D. 会增加公司负债","a":"ABC"},{"q":"[第十章 股利政策] 3.影响股利宣告后股价反应的因素有（ ）\nA. 股利政策稳定性 B. 公司盈利前景 C. 市场整体环境 D. 投资者税负差异","a":"ABCD"},{"q":"[第十章 股利政策] 4.下列股利形式中，投资者需缴纳个人所得税的有（ ）\nA. 现金股利 B. 送股 C. 转股 D. 股票回购（印花税）","a":"ABD"},{"q":"[第十章 股利政策] 2. 传递公司价值信号 D. 不改变股东权益总额","a":"ABC"},{"q":"[第十章 股利政策] 问题：计算除权除息后的理论股价。","a":"除权除息价=（50-2）/（1+0.3）=48/1.3≈36.92元。"},{"q":"[第十章 股利政策] 问题：回购后公司总股本和所有者权益如何变化？","a":"总股本=1亿-2000万=8000万股；所有者权益减少2000万×60=12亿元。"},{"q":"[第十章 股利政策] 问题：分析现金股利占比上升的可能原因。","a":"政策引导（如半强制分红）、投资者偏好转变、公司盈利稳定性提高、监管强化信息披露。"},{"q":"[第十章 股利政策] 问题：解释2018年后回购金额增长的驱动因素。","a":"市场波动下的市值管理需求、政策放宽回购限制、公司现金流充裕、股权激励计划增加。"},{"q":"[第十章 股利政策] 4. 简述MM股利无关论的核心假设及结论。","a":"假设：完美市场（无税、无交易成本、信息对称、投资/负债政策不变）；结论：股利政策不影响公司价值，投资者可通过自制股利抵消公司股利政策。"},{"q":"[第十章 股利政策] 5. 顾客效应的定义及对公司股利政策的影响。","a":"不同投资者因税负、偏好等对股利政策有不同需求，公司会调整股利政策迎合特定投资者（如高税率投资者偏好低现金股利）。"},{"q":"[第十章 股利政策] 6. 代理问题中“自由现金流假说”的内容及股利政策的作用。","a":"自由现金流过多会导致管理层过度投资或在职消费；派发现金股利可减少自由现金流，降低代理成本。"},{"q":"[第十章 股利政策] 11. MM股利无关论的关键假设是（ ）\nA. 无税 B. 信息对称 C. 投资政策不变 D. 以上都是","a":"D"},{"q":"[第十章 股利政策] 2. 公司应制定稳定的股利政策 D. 股利政策需满足所有投资者需求","a":"D"},{"q":"[第十章 股利政策] 13. 代理问题中，大股东通过现金股利侵害中小股东利益的方式是（ ）\nA. 过度派现 B. 不派现 C. 高送转 D. 股票回购","a":"A"},{"q":"[第十章 股利政策] 14. 根据自由现金流假说，高现金股利政策可缓解（ ）\nA. 过度投资 B. 投资不足 C. 股价低估 D. 税负差异","a":"A"},{"q":"[第十章 股利政策] 2. 调整负债比例 D. 参与股票回购","a":"A"},{"q":"[第十章 股利政策] 2. 股票股利后股价下跌 D. 回购公告后股价不变","a":"A"},{"q":"[第十章 股利政策] 17. 顾客效应下，公司股利政策的最优选择是（ ）\nA. 高现金股利 B. 低现金股利 C. 迎合目标投资者偏好 D. 不派股利","a":"C"},{"q":"[第十章 股利政策] 18. 代理理论认为，债务融资与现金股利的共同作用是（ ）\nA. 增加自由现金流 B. 降低代理成本 C. 提高税负 D. 扩大股本","a":"B"},{"q":"[第十章 股利政策] 6. MM股利无关论的假设包括（ ）\nA. 无交易成本 B. 无税 C. 信息对称 D. 投资者理性","a":"ABCD"},{"q":"[第十章 股利政策] 2. 社保基金偏好现金股利稳定的公司 D. 股利政策与投资者结构匹配","a":"ABCD"},{"q":"[第十章 股利政策] 2. 过度投资替代现金股利 D. 股票回购掩盖真实业绩","a":"ABCD"},{"q":"[第十章 股利政策] 2. 股利政策具有稳定性 D. 投资者理性解读信号","a":"ACD"},{"q":"[第十章 股利政策] 10. 下列哪些理论认为股利政策影响公司价值（ ）\nA. 代理理论 B. 顾客效应理论 C. MM无关论 D. 信号传递理论","a":"ABD"},{"q":"[第十章 股利政策] 1. 题目：论述MM股利无关论与现实市场的差异及其对理论适用性的影响。","a":"现实市场存在税赋、交易成本、信息不对称、代理问题，导致股利政策影响公司价值，MM理论仅为分析基准，需结合其他理论（如代理理论、信号理论）解释现实股利行为。"},{"q":"[第十章 股利政策] 2. 题目：分析代理问题中股东-管理层冲突与股东-债权人冲突对股利政策的影响差异。","a":"股东-管理层冲突：高股利减少自由现金流，抑制过度投资；股东-债权人冲突：高股利可能掏空公司资产，损害债权人利益，导致债务契约限制股利支付。"},{"q":"[第十章 股利政策] 3. 题目：如何理解“顾客效应”在股利政策制定中的实践意义？","a":"公司应根据投资者结构调整股利政策（如机构投资者占比高则提高现金股利），降低融资成本，提升股价稳定性。"},{"q":"[第十章 股利政策] 4. 题目：比较股利信号传递效应与股票回购信号效应的异同。","a":"相同点：均传递公司价值被低估信号；不同点：现金股利更侧重盈利稳定性，回购更灵活（可随时停止），信号强度受市场环境影响。"},{"q":"[第十章 股利政策] 1. 题目：比较MM股利无关论与代理理论对股利政策与公司价值关系的观点差异。","a":"MM理论认为无关；代理理论认为高股利可降低代理成本，提升公司价值。"},{"q":"[第十章 股利政策] 2. 题目：分析顾客效应与信号传递理论对股利政策选择的不同解释逻辑。","a":"顾客效应强调迎合投资者偏好；信号传递理论强调通过股利传递内部信息。"},{"q":"[第十章 股利政策] 7.简述半强制分红政策的核心内容及政策目标。","a":"内容：将再融资资格与现金股利挂钩（如最近三年现金分红累计≥年均可分配利润的30%）；目标：保护投资者利益，引导公司分红。"},{"q":"[第十章 股利政策] 8.“遵守或解释”政策与半强制分红政策的主要区别。","a":"“遵守或解释”适用于所有公司，允许不达标但需解释原因；半强制仅针对有再融资需求的公司，强制达标。"},{"q":"[第十章 股利政策] 9.半强制分红政策可能导致的负面效应。","a":"公司为达标而“凑数分红”，降低资金使用效率；高成长公司因分红压力放弃投资机会；盈余管理以满足分红门槛。"},{"q":"[第十章 股利政策] 10.“遵守或解释”政策中“解释”的核心要求。","a":"公司需详细说明未达标原因（如投资需求、现金流紧张），独立董事发表独立意见，确保信息透明。"},{"q":"[第十章 股利政策] 4. 现金股利占净利润比例≥30%","a":"B"},{"q":"[第十章 股利政策] 20. “遵守或解释”政策的最低现金分红比例要求是（ ）\nA. 20% B. 30% C. 50% D. 无强制比例","a":"B"},{"q":"[第十章 股利政策] 2. 国有控股公司 D. 高盈利公司","a":"B"},{"q":"[第十章 股利政策] 2. 增加现金股利派发比例 D. 减少股票回购行为","a":"C"},{"q":"[第十章 股利政策] 23. “遵守或解释”政策的核心监管逻辑是（ ）\nA. 强制分红 B. 信息披露 C. 行政干预 D. 市场淘汰","a":"B"},{"q":"[第十章 股利政策] 24. 某公司因高成长需大量投资，无法满足“遵守或解释”的30%分红比例，应（ ）\nA. 减少投资以分红 B. 申请政策豁免\nC. 在年报中详细说明原因并获独立董事认可 D. 暂停分红并接受处罚","a":"C"},{"q":"[第十章 股利政策] 25. 半强制分红政策可能导致公司（ ）\nA. 增加债务融资以满足分红 B. 提高研发投入\nC. 降低现金持有水平 D. 扩大股本规模","a":"A"},{"q":"[第十章 股利政策] 2. 强化独立董事监督 D. 强制要求现金分红","a":"D"},{"q":"[第十章 股利政策] 27. 研究发现，半强制分红政策对（ ）公司的分红提升效果最显著。\nA. 高成长 B. 有再融资需求 C. 小规模 D. 非国有","a":"B"},{"q":"[第十章 股利政策] 28. “高送转”被监管关注的主要原因是（ ）\nA. 增加股本规模 B. 可能伴随内幕交易 C. 税负增加 D. 降低每股收益","a":"B"},{"q":"[第十章 股利政策] 11. 半强制分红政策的政策工具包括（ ）\nA. 再融资资格限制 B. 信息披露要求 C. 现金分红比例门槛 D. 税收优惠","a":"ABC"},{"q":"[第十章 股利政策] 2. 允许公司根据实际情况调整分红 D. 降低政策执行成本","a":"ABCD"},{"q":"[第十章 股利政策] 2. 税收政策 D. 股权结构","a":"ABCD"},{"q":"[第十章 股利政策] 2. 忽视行业差异 D. 提高公司融资成本","a":"ABCD"},{"q":"[第十章 股利政策] 2. 行业周期性亏损 D. 管理层私人利益","a":"ABC"},{"q":"[第十章 股利政策] 16. 中国证监会对“高送转”的监管措施包括（ ）\nA. 强化信息披露 B. 严查内幕交易 C. 限制送转比例 D. 要求业绩匹配","a":"ABD"},{"q":"[第十章 股利政策] 2. 强调信息披露 D. 适用于所有公司","a":"AC"},{"q":"[第十章 股利政策] 2. 闲置资金多的公司增加分红 D. 低盈利公司减少分红","a":"ABC"},{"q":"[第十章 股利政策] 20. “遵守或解释”政策下，公司选择“解释”而非“遵守”的原因可能是（ ）\nA. 投资机会多 B. 现金流波动性大\nC. 行业平均分红率低 D. 避免稀释股权","a":"ABC"},{"q":"[第十章 股利政策] 问题：根据半强制分红政策，该公司能否实现再融资？应如何调整？","a":"不能；需至少派发现金股利累计≥最近三年年均可分配利润的30%，可通过增加现金分红或推迟再融资。"},{"q":"[第十章 股利政策] 问题：用信号传递理论解释股价下跌的可能原因。","a":"市场认为回购信号可信度低（如回购价格过高、公司盈利前景不明朗、投资者对管理层信心不足）。"},{"q":"[第十章 股利政策] 问题：公司应如何履行“解释”义务？","a":"在年报中说明未达标原因（如计划投资新项目需资金），独立董事发表意见，确保解释合理透明。"},{"q":"[第十章 股利政策] 任务：设计符合半强制分红政策的股利方案。","a":"每年派发现金股利≥年均可分配利润的30%，剩余资金用于研发；或通过股票股利替代部分现金股利，平衡分红与投资需求。"},{"q":"[第十章 股利政策] 任务：设计股票回购方案并说明目的。","a":"以集中竞价方式回购5%-10%股份，用于注销或股权激励；目的：提升股价、传递价值信号、优化资本结构。"},{"q":"[第十章 股利政策] 任务：制定“解释”方案的核心内容。","a":"说明原因（行业周期下行导致盈利下降），披露未来现金流预测及投资计划，独立董事确认理由合理。"},{"q":"[第十章 股利政策] 1. 题目：综述半强制分红政策对中国上市公司现金股利水平影响的实证研究结论。","a":"多数研究表明政策显著提高了有再融资需求公司的现金分红水平，但存在“门槛效应”（分红刚好达标）和“逆向选择”（高成长公司被迫分红）。"},{"q":"[第十章 股利政策] 2. 题目：总结中国“高送转”行为的市场反应及监管效果研究。","a":"早期“高送转”伴随股价炒作，近年监管强化后，市场反应趋于理性，内幕交易减少，但仍需警惕利用“高送转”配合减持。"},{"q":"[第十章 股利政策] 3. 题目：简述“遵守或解释”政策在成熟市场与中国的实施差异。","a":"成熟市场更依赖市场机制约束解释合理性，中国更强调行政监管与信息披露结合，独立董事作用更突出。"},{"q":"[第十章 股利政策] 4. 题目：综述中国上市公司代理问题对股利政策影响的实证证据。","a":"研究发现，股权集中公司存在大股东通过高派现掏空行为，中小股东保护弱时更严重；现金股利可缓解过度投资。"},{"q":"[第十章 股利政策] 5. 题目：分析税收政策对中国上市公司股利形式选择的影响。","a":"个人所得税差异（如现金股利税、资本利得税）导致公司倾向股票股利（转股免税），但半强制政策推动现金股利增加。"},{"q":"[第十章 股利政策] 问题：该现象反映了什么问题？半强制分红政策如何针对性解决？","a":"问题：部分公司长期不分红，损害投资者利益；解决：将再融资与现金分红挂钩，倒逼有融资需求的公司分红。"},{"q":"[第十章 股利政策] 问题：政策演进的趋势是什么？","a":"从宽松指导（2001）到刚性约束（2004-2008），逐步提高分红比例要求，强化信息披露。"},{"q":"[第十章 股利政策] 问题：结合信号传递理论分析回购未达预期的原因。","a":"市场可能解读为公司缺乏更好投资机会、回购规模不足、或盈利增长乏力，信号可信度低。"},{"q":"[第十章 股利政策] 问题：根据半强制分红政策，至少需派发现金股利多少？","a":"至少需分红=1.2亿×30%=3600万元。"},{"q":"[第十章 股利政策] 问题：根据“遵守或解释”政策，公司应如何操作？","a":"在年报中说明原因（如投资新项目），独立董事发表意见，确保信息透明。"},{"q":"[第十章 股利政策] 问题：设计两种稳定股价的股利相关方案并比较优劣。","a":"方案1：现金股利，传递盈利稳定信号，但现金流减少；方案2：股票回购，直接减少流通股，信号更强但可能推高股价导致回购成本上升。"},{"q":"[第四章 资本预算方法] 1. 净现值（NPV）的经济含义是什么？","a":"净现值是项目未来现金流入现值与现金流出现值的差额，反映项目为企业创造的净财富增量。"},{"q":"[第四章 资本预算方法] 2. 独立项目与互斥项目的决策标准有何不同？","a":"独立项目决策标准为NPV>0时接受；互斥项目需选择NPV更大的方案。"},{"q":"[第四章 资本预算方法] 1. 某项目初始投资100万元，未来3年现金流分别为40万、50万、60万，贴现率10%，则NPV为（ ）\nA. 26.79万元 B. 30万元 C. 20.15万元 D. 18.52万元","a":"A"},{"q":"[第四章 资本预算方法] 2. 可用于互斥项目排序 D. 不受贴现率影响","a":"D"},{"q":"[第四章 资本预算方法] 3. 独立项目决策中，若NPV=0，则应（ ）\nA. 接受 B. 拒绝 C. 无所谓 D. 需结合其他指标","a":"B"},{"q":"[第四章 资本预算方法] 4. 互斥项目A（NPV=50万）与项目B（NPV=40万），应选择（ ）\nA. A B. B C. 均接受 D. 均拒绝","a":"A"},{"q":"[第四章 资本预算方法] 5. 净现值曲线的斜率主要由（ ）决定\nA. 初始投资 B. 现金流时点分布 C. 项目期限 D. 贴现率","a":"B"},{"q":"[第四章 资本预算方法] 2. 可用于资本约束项目 D. 不受现金流符号变化影响","a":"AB"},{"q":"[第四章 资本预算方法] 2. 资本约束下项目选择 D. 通货膨胀条件下决策","a":"ABD"},{"q":"[第四章 资本预算方法] 3. 影响净现值的因素有（ ）\nA. 初始投资 B. 未来现金流 C. 贴现率 D. 项目名称","a":"ABC"},{"q":"[第四章 资本预算方法] 1.内部收益率（IRR）的定义是什么？","a":"使项目净现值为零的贴现率，反映项目自身的投资回报率。"},{"q":"[第四章 资本预算方法] 2.多个IRR问题产生的原因是什么？","a":"项目现金流符号多次变化（如先负后正再负），导致NPV曲线与横轴多次相交。"},{"q":"[第四章 资本预算方法] 3.互斥项目中IRR法与NPV法冲突的原因是什么？","a":"投资规模差异或大额现金流时点不同，导致IRR排序与NPV排序矛盾。"},{"q":"[第四章 资本预算方法] 问题：该项目是否存在多个IRR？如何决策？","a":"存在多个IRR（现金流符号变化2次）；应采用NPV法，计算得NPV≈-2.47万元，拒绝项目。"},{"q":"[第四章 资本预算方法] 问题：选择哪个项目？原因是什么？","a":"选择B项目；NPV法更优，反映绝对财富增量，IRR未考虑规模差异。"},{"q":"[第四章 资本预算方法] 问题：用IRR法判断是否接受该项目。","a":"IRR≈12%>8%，但融资项目决策规则为IRR<资本成本时接受，故拒绝。"},{"q":"[第四章 资本预算方法] 问题：为何IRR法可能导致错误决策？","a":"IRR未考虑规模差异，A项目NPV=18万，B项目NPV=30万，NPV法应选B。"},{"q":"[第四章 资本预算方法] 问题：计算IRR并判断是否存在多个解。","a":"存在两个IRR（约12.9%和38.5%）；无法用IRR决策，需用NPV法（NPV≈32.2万，接受）。"},{"q":"[第四章 资本预算方法] 1. 题目：根据净现值曲线（图4-4），解释交叉利率的含义及决策意义。","a":"交叉利率是两项目NPV相等时的贴现率（如10.55%）；当资本成本低于交叉利率时，选择NPV更大的项目（如B项目）。"},{"q":"[第四章 资本预算方法] 2. 题目：某融资项目的NPV曲线呈单调递增趋势，解释其原因及IRR决策规则。","a":"融资项目现金流先正后负，NPV随贴现率上升而增加；决策规则为IRR<资本成本时接受。"},{"q":"[第四章 资本预算方法] 3. 题目：图4-2中项目存在两个IRR（0%和100%），若资本成本为10%，应如何决策？","a":"使用NPV法，计算得NPV≈100/(1.1)-50/(1.1)^2≈32.2万>0，接受项目。"},{"q":"[第四章 资本预算方法] 4. 题目：根据IRR与资本成本的关系图，说明独立项目接受的条件。","a":"当IRR>资本成本时，NPV>0，接受项目；反之拒绝。"},{"q":"[第四章 资本预算方法] 5. 题目：互斥项目NPV曲线交叉点为15%，资本成本为12%，应选择哪个项目？","a":"选择交叉点左侧NPV更高的项目（如B项目）。"},{"q":"[第四章 资本预算方法] 1. 回收期法与贴现回收期法的核心区别是什么？","a":"回收期法未考虑货币时间价值，贴现回收期法对现金流进行贴现后计算回收时间。"},{"q":"[第四章 资本预算方法] 2. 盈利指数（PI）的适用场景是什么？","a":"适用于资本约束条件下的独立项目排序，反映单位投资的净现值贡献。"},{"q":"[第四章 资本预算方法] 3. 贴现回收期法的缺陷是什么？","a":"仍未考虑回收期后的现金流，可能拒绝长期高收益项目。"},{"q":"[第四章 资本预算方法] 6.某项目初始投资200万元，每年现金流50万元，回收期为（ ）\nA. 4年 B. 5年 C. 3年 D. 无法计算","a":"A"},{"q":"[第四章 资本预算方法] 7.贴现率10%时，项目现金流现值分别为-100万、40万、50万、60万，贴现回收期为（ ）\nA. 2.33年 B. 2.67年 C. 3年 D. 2年","a":"B"},{"q":"[第四章 资本预算方法] 8.盈利指数（PI）大于1的项目意味着（ ）\nA. NPV>0 B. IRR>资本成本 C. 回收期<预期 D. 可接受","a":"A"},{"q":"[第四章 资本预算方法] 9.资本约束下，应优先选择（ ）的项目\nA. NPV最大 B. IRR最高 C. PI最大 D. 回收期最短","a":"C"},{"q":"[第四章 资本预算方法] 10.下列方法中未考虑货币时间价值的是（ ）\nA. 净现值法 B. 回收期法 C. 盈利指数法 D. 内部收益率法","a":"B"},{"q":"[第四章 资本预算方法] 11.某项目NPV=50万，初始投资100万，则PI=（ ）\nA. 0.5 B. 1.5 C. 2 D. 0.33","a":"B"},{"q":"[第四章 资本预算方法] 12.贴现回收期法与回收期法的关系是（ ）\nA. 贴现回收期>回收期 B. 贴现回收期<回收期\nC. 两者相等 D. 无法比较","a":"A"},{"q":"[第四章 资本预算方法] 13.资本预算上限50万元，项目A（PI=1.5，投资20万）、B（PI=1.3，投资30万），最优组合为（ ）\nA. A+B B. A C. B D. 无法确定","a":"A"},{"q":"[第四章 资本预算方法] 14.某项目回收期为3年，预期回收期为2.5年，则该项目（ ）\nA. 接受 B. 拒绝 C. 需用NPV判断 D. 需用IRR判断","a":"B"},{"q":"[第四章 资本预算方法] 15.盈利指数法的主要缺陷是（ ）\nA. 忽略货币时间价值 B. 无法处理互斥项目\nC. 未考虑规模差异 D. 计算复杂","a":"B"},{"q":"[第四章 资本预算方法] 2. 主观设定预期回收期 D. 无法衡量盈利性","a":"ABCD"},{"q":"[第四章 资本预算方法] 2. 与NPV法结论一致 D. 计算简单","a":"AB"},{"q":"[第四章 资本预算方法] 6. 下列方法中考虑全部现金流的有（ ）\nA. 净现值法 B. 内部收益率法 C. 回收期法 D. 盈利指数法","a":"ABD"},{"q":"[第四章 资本预算方法] 2. 计算简单 D. 可用于项目筛选","a":"ABD"},{"q":"[第四章 资本预算方法] 8. 资本约束下，盈利指数法的步骤包括（ ）\nA. 计算各项目PI B. 按PI排序 C. 选择PI>1的项目 D. 优先选择规模大的项目","a":"ABC"},{"q":"[第四章 资本预算方法] 9. 下列关于贴现回收期法的说法正确的有（ ）\nA. 考虑货币时间价值 B. 优于回收期法\nC. 可独立用于决策 D. 计算复杂","a":"ABD"},{"q":"[第四章 资本预算方法] 2. PI与NPV排序一致 D. PI反映相对收益","a":"ABD"},{"q":"[第四章 资本预算方法] 1. 题目：比较重置链法与等效年金法（EAA）在不同经济年限项目决策中的适用性。","a":"重置链法适用于年限较小公倍数场景，直观但计算复杂；EAA法将NPV折算为年均年金，适用于年限差异大的项目，计算简便。"},{"q":"[第四章 资本预算方法] 2. 题目：名义现金流与实际现金流在通货膨胀条件下的贴现规则是什么？","a":"名义现金流用名义利率贴现，实际现金流用实际利率贴现，两者结论一致（费雪效应）。"},{"q":"[第四章 资本预算方法] 3. 题目：比较IRR法与盈利指数法在资本约束项目中的适用性。","a":"IRR反映收益率，无法比较规模差异；PI反映单位投资效率，适用于资本约束排序。"},{"q":"[第四章 资本预算方法] 4. 题目：重置链法与EAA法的共同前提是什么？","a":"项目可无限重置且贴现率不变。"},{"q":"[第四章 资本预算方法] 5. 题目：通货膨胀对IRR和NPV的影响有何不同？","a":"IRR为实际收益率，不受通胀影响；NPV需区分名义/实际现金流与贴现率。"},{"q":"[第四章 资本预算方法] 问题：用等效年金法设计决策方案。","a":"EAA\\_A=30万/(P/A,10%,3)=11.04万；EAA\\_B=40万/(P/A,10%,5)=10.52万，选择A项目。"},{"q":"[第四章 资本预算方法] 问题：用实际现金流法计算NPV。","a":"实际利率=10%；实际现金流=60/1.05≈57.14万，70/1.05²≈63.49万；NPV≈8.26万。"},{"q":"[第四章 资本预算方法] 问题：用重置链法（最小公倍数12年）设计决策方案。","a":"X重置2次：NPV=50+50/(1.08)^4+50/(1.08)^8≈95.2万；Y重置1次：NPV=70+70/(1.08)^6≈108.3万，选择Y。"},{"q":"[第四章 资本预算方法] 问题：用名义现金流法计算NPV。","a":"名义利率=8.15%；名义现金流=40×1.03=41.2万，50×1.03²=53.04万；NPV≈-100+41.2/1.0815+53.04/1.0815²≈-4.7万。"},{"q":"[第四章 资本预算方法] 问题：设计最优投资组合。","a":"选择C（20万，NPV=12万）和D（30万，NPV=12万），总NPV=24万。"},{"q":"[第四章 资本预算方法] 1. 题目：结合央行2021年公告，说明IRR法在贷款年化利率计算中的应用意义。","a":"IRR法能公允反映复利效应，避免“砍头息”“日利率陷阱”，保护借款人知情权。"},{"q":"[第四章 资本预算方法] 2. 题目：根据“费雪效应与增长年金”拓展阅读，解释实际利率与名义利率对增长年金现值的影响。","a":"名义利率贴现名义增长现金流，实际利率贴现实际增长现金流（剔除通胀），两者现值相等。"},{"q":"[第四章 资本预算方法] 3. 题目：综述Graham（2022）关于美国公司资本预算方法使用现状的结论。","a":"美国公司首选NPV和IRR法，回收期法为辅，小型公司更依赖经验判断。"},{"q":"[第四章 资本预算方法] 4. 题目：根据Hermes等（2007）的研究，比较中荷企业资本预算方法的差异。","a":"中国企业更依赖回收期法，荷兰企业更常用NPV和IRR法。"},{"q":"[第四章 资本预算方法] 5. 题目：综述资本约束下项目选择的主流方法及其局限性。","a":"主流方法为盈利指数法和线性规划；局限性：忽略项目不可分性和互斥性。"},{"q":"[第四章 资本预算方法] 1.题目：论述净现值法作为“最完善资本预算方法”的理由。","a":"①考虑货币时间价值；②反映绝对财富增量；③适用于独立/互斥项目及特殊条件；④无多解问题。"},{"q":"[第四章 资本预算方法] 2.题目：分析内部收益率法在实践中的局限性及应对措施。","a":"局限性：多个IRR、融资项目决策冲突、互斥项目排序矛盾；措施：结合NPV法、使用增量IRR、避免现金流符号多次变化。"},{"q":"[第四章 资本预算方法] 3.题目：资本约束条件下，盈利指数法为何优于IRR法？","a":"PI反映单位投资效率，可直接排序；IRR仅为收益率，无法衡量绝对收益，可能错过高NPV项目。"},{"q":"[第四章 资本预算方法] 4.题目：通货膨胀对资本预算的影响及处理方法。","a":"影响：扭曲现金流与贴现率；方法：名义现金流+名义利率，或实际现金流+实际利率，两者等价。"},{"q":"[第四章 资本预算方法] 5.题目：比较回收期法与净现值法在中小企业投资决策中的适用性。","a":"回收期法简单快速，适合短期项目；净现值法科学但复杂，适合长期重大投资。"},{"q":"[第四章 资本预算方法] 6.题目：论述不同经济年限项目决策中EAA法的优势。","a":"无需计算最小公倍数，直接比较年均收益，适用于年限差异大或不可重置项目。"},{"q":"[第四章 资本预算方法] 7.题目：为何说“NPV法在任何情况下都优于IRR法”？","a":"NPV直接反映财富增量，不受现金流符号、规模、时点影响，结论唯一。"},{"q":"[第四章 资本预算方法] 8.题目：资本预算中如何处理“多个IRR”问题？","a":"改用NPV法，或调整现金流符号（如合并现金流）。"},{"q":"[第四章 资本预算方法] 9.题目：论述盈利指数法在互斥项目决策中的局限性。","a":"PI仅反映相对收益，可能选择小规模高PI项目，放弃高NPV大规模项目。"},{"q":"[第四章 资本预算方法] 10.题目：通货膨胀条件下，名义利率与实际利率的转换对NPV计算的影响。","a":"需保持现金流与贴现率一致性（名义/实际匹配），否则NPV计算错误。"}];
+</script>
+</body>
+</html>
